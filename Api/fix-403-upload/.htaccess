@@ -1,0 +1,19 @@
+# Drop these 2 files into public_html/satabdi/admin/ to fix 403
+# (works when Angular files are still inside admin/browser/)
+
+DirectoryIndex index.html browser/index.html
+
+RewriteEngine On
+RewriteBase /satabdi/admin/
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteCond %{DOCUMENT_ROOT}/satabdi/admin/browser/$1 -f
+RewriteRule ^(.*)$ browser/$1 [L]
+
+RewriteCond %{DOCUMENT_ROOT}/satabdi/admin/index.html -f
+RewriteRule ^ index.html [L]
+
+RewriteRule ^ browser/index.html [L]

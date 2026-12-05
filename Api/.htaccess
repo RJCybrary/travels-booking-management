@@ -1,6 +1,9 @@
 RewriteEngine On
 RewriteBase /satabdi/
 
+# Do not rewrite the Angular admin SPA folder
+RewriteRule ^admin(/|$) - [L]
+
 # Remove .php extension
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}\.php -f

@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
+    "build:admin": "ng build --configuration=production --base-href=/satabdi/admin/ --output-path=dist/admin",
+    "deploy:admin": "npm run build:admin && node scripts/deploy-admin.js",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

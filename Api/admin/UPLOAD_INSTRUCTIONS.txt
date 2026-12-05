@@ -1,0 +1,27 @@
+UPLOAD INSTRUCTIONS (Hostinger)
+================================
+
+CORRECT:
+  Upload ALL files from this folder (Api/admin/) into:
+  public_html/satabdi/admin/
+
+  Required result on server:
+    public_html/satabdi/admin/index.html
+    public_html/satabdi/admin/main-*.js
+    public_html/satabdi/admin/polyfills-*.js
+    public_html/satabdi/admin/styles-*.css
+    public_html/satabdi/admin/favicon.ico
+    public_html/satabdi/admin/.htaccess
+
+WRONG (causes 403 Forbidden):
+  Uploading Dashboard/dist/admin (creates admin/browser/...)
+  Leaving files nested as: public_html/satabdi/admin/browser/index.html
+
+If you already uploaded the wrong structure (FAST FIX):
+  Upload Api/fix-403-upload/index.html and Api/fix-403-upload/.htaccess
+  into public_html/satabdi/admin/ (keep existing browser/ folder).
+
+Or (BETTER):
+  1. Delete server admin/ contents
+  2. Upload this Api/admin/ folder contents (or Api/admin-upload.zip)
+  3. Open http://techwithus.in/satabdi/admin/
