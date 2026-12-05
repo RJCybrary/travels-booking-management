@@ -1,0 +1,55 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>Users</h2>
+      <p>Register staff and manage active users.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()">
+      <h3>Add New User</h3>
+      <label>
+        <span>Full Name</span>
+        <input type="text" formControlName="name" />
+      </label>
+      <label>
+        <span>Mobile</span>
+        <input type="tel" formControlName="mobile" maxlength="10" />
+      </label>
+      <label>
+        <span>Email (optional)</span>
+        <input type="email" formControlName="email" />
+      </label>
+      <label>
+        <span>Gender</span>
+        <select formControlName="gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <p class="hint">Default password is the mobile number (same as mobile app).</p>
+      <p class="ok" *ngIf="message()">{{ message() }}</p>
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Add User' }}
+      </button>
+    </form>
+
+    <div class="panel">
+      <h3>User List</h3>
+      <p *ngIf="loading()" class="muted">Loading...</p>
+      <div class="list" *ngIf="!loading()">
+        <article *ngFor="let user of users()">
+          <div>
+            <strong>{{ user.name }}</strong>
+            <p>{{ user.mobile }} · {{ user.email || 'No email' }} · {{ user.gender }}</p>
+          </div>
+          <button type="button" (click)="deleteUser(user)">Delete</button>
+        </article>
+        <p class="muted" *ngIf="!users().length">No users found.</p>
+      </div>
+    </div>
+  </div>
+</section>

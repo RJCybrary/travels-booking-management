@@ -1,0 +1,45 @@
+# Dependencies & build
+**/node_modules/
+**/dist/
+**/.angular/
+**/out-tsc/
+**/.gradle/
+**/build/
+**/captures/
+**/.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
+
+# Android local machine config
+Satabdi/local.properties
+Satabdi/.externalNativeBuild/
+Satabdi/app/release/
+
+# Secrets & local env
+**/.env
+**/.env.*
+!**/.env.example
+**/credentials.json
+**/google-services.json
+Api/include/conn.php
+Api/error_log.txt
+
+# Misc
+*.swp
+*.tmp
+.npm/

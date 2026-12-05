@@ -1,0 +1,45 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>Monthly Report</h2>
+      <p>Bookings grouped by bus for the selected month and status.</p>
+    </div>
+  </div>
+
+  <div class="toolbar panel">
+    <label>
+      <span>Month</span>
+      <input type="month" [ngModel]="monthYear()" (ngModelChange)="monthYear.set($event)" />
+    </label>
+    <label>
+      <span>Status</span>
+      <select [ngModel]="status()" (ngModelChange)="status.set($event)">
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+    </label>
+    <button type="button" class="primary-btn" (click)="load()">Load</button>
+    <button type="button" class="ghost-btn" (click)="share()" [disabled]="!busKeys().length">
+      Copy / Share
+    </button>
+  </div>
+
+  <p class="state" *ngIf="loading()">Loading...</p>
+  <p class="state error" *ngIf="error()">{{ error() }}</p>
+  <p class="state" *ngIf="!loading() && !error() && !busKeys().length">
+    No bookings for this filter.
+  </p>
+
+  <div class="groups" *ngIf="busKeys().length">
+    <article class="panel" *ngFor="let bus of busKeys()">
+      <h3>{{ bus }}</h3>
+      <div class="rows">
+        <div class="row" *ngFor="let booking of grouped()[bus]">
+          <strong>{{ booking.from_date }} · {{ booking.session_time }}</strong>
+          <span>{{ booking.from_address }} → {{ booking.to_address }}</span>
+          <span>{{ booking.CustomerName }} · {{ booking.Mobile }}</span>
+          <span class="badge">{{ booking.status }}</span>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,10 @@
+RewriteEngine On
+RewriteBase /satabdi/
+
+# Remove .php extension
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+# Handle API endpoints
+RewriteRule ^login$ login.php [L,QSA]

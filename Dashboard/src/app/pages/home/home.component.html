@@ -1,0 +1,75 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>Bookings</h2>
+      <p>Track enquiries, confirmed trips, and other statuses.</p>
+    </div>
+    <a routerLink="/app/bookings/new" class="primary-btn">Add New Booking</a>
+  </div>
+
+  <div class="summary-row">
+    <article>
+      <span>Showing</span>
+      <strong>{{ filteredBookings().length }}</strong>
+    </article>
+    <article>
+      <span>Tab</span>
+      <strong>{{ activeTab() }}</strong>
+    </article>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs">
+      <button
+        type="button"
+        *ngFor="let tab of tabs"
+        [class.active]="activeTab() === tab.status"
+        (click)="selectTab(tab.status)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+    <input
+      type="search"
+      placeholder="Search booking, customer, mobile, route..."
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+  </div>
+
+  <p class="state" *ngIf="loading()">Loading bookings...</p>
+  <p class="state error" *ngIf="!loading() && error()">{{ error() }}</p>
+  <p class="state" *ngIf="!loading() && !error() && filteredBookings().length === 0">
+    No bookings found for this filter.
+  </p>
+
+  <div class="booking-list" *ngIf="!loading() && filteredBookings().length">
+    <article class="booking-row" *ngFor="let booking of filteredBookings()">
+      <div class="main-info">
+        <div class="title-line">
+          <strong>{{ booking.BookingID }}</strong>
+          <span class="badge" [attr.data-status]="booking.status">{{ booking.status }}</span>
+        </div>
+        <p class="route">{{ booking.from_address }} → {{ booking.to_address }}</p>
+        <p class="meta">
+          {{ booking.from_date }} · {{ booking.session_time }} ·
+          {{ booking.CustomerName }} · {{ booking.Mobile }}
+        </p>
+        <p class="meta">
+          Bus: {{ booking.BusNumber || booking.bus_type }} · ₹{{ booking.asking_amount }} ·
+          {{ booking.total_running_distance }} km
+        </p>
+      </div>
+
+      <div class="actions">
+        <select
+          [ngModel]="booking.status"
+          (ngModelChange)="onStatusChange(booking, $event)"
+        >
+          <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+        </select>
+        <a [routerLink]="['/app/bookings', booking.id]">View</a>
+      </div>
+    </article>
+  </div>
+</section>

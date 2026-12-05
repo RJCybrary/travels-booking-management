@@ -1,0 +1,99 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
+import { StaffUser } from '../../core/models/api.models';
+
+@Component({
+  selector: 'app-users',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './users.component.html',
+  styleUrl: './users.component.scss'
+})
+export class UsersComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+
+  readonly users = signal<StaffUser[]>([]);
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+  readonly error = signal('');
+  readonly message = signal('');
+
+  readonly form = this.fb.nonNullable.group({
+    name: ['', Validators.required],
+    mobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+    email: [''],
+    gender: ['Male', Validators.required]
+  });
+
+
+  ngOnInit(): void {
+    this.loadUsers();
+  }
+
+  loadUsers(): void {
+    this.loading.set(true);
+    this.api.getUsers().subscribe({
+      next: (list) => {
+        this.users.set(list);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.error.set('Failed to load users.');
+      }
+    });
+  }
+
+  submit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.saving.set(true);
+    this.message.set('');
+    this.error.set('');
+    const raw = this.form.getRawValue();
+
+    this.api
+      .registerUser({
+        name: raw.name,
+        mobile: raw.mobile,
+        email: raw.email || undefined,
+        gender: raw.gender,
+        createdby: this.auth.getUserId()
+      })
+      .subscribe({
+        next: (res) => {
+          this.saving.set(false);
+          if (this.api.isSuccess(res)) {
+            this.message.set(this.api.messageOf(res, 'User added'));
+            this.form.reset({ name: '', mobile: '', email: '', gender: 'Male' });
+            this.loadUsers();
+          } else {
+            this.error.set(this.api.messageOf(res, 'Failed to add user'));
+          }
+        },
+        error: () => {
+          this.saving.set(false);
+          this.error.set('Failed to add user.');
+        }
+      });
+  }
+
+  deleteUser(user: StaffUser): void {
+    if (!confirm(`Delete user ${user.name}?`)) return;
+    this.api.deleteUser(String(user.userid)).subscribe({
+      next: (res) => {
+        if (this.api.isSuccess(res)) this.loadUsers();
+        else alert(this.api.messageOf(res, 'Delete failed'));
+      },
+      error: () => alert('Delete failed')
+    });
+  }
+}

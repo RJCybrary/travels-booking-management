@@ -1,0 +1,31 @@
+<div class="login-page">
+  <div class="hero-panel" aria-hidden="true">
+    <div class="hero-overlay"></div>
+  </div>
+
+  <section class="login-panel">
+    <div class="brand">
+      <span class="mark">SST</span>
+      <h1>Sahu Shatabdi Travels</h1>
+      <p>Staff operations dashboard for bookings, buses, and payments.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+      <label>
+        <span>Mobile / Email</span>
+        <input type="text" formControlName="user_name" autocomplete="username" placeholder="Enter mobile or email" />
+      </label>
+
+      <label>
+        <span>Password</span>
+        <input type="password" formControlName="password" autocomplete="current-password" placeholder="Enter password" />
+      </label>
+
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Signing in...' : 'Sign in' }}
+      </button>
+    </form>
+  </section>
+</div>

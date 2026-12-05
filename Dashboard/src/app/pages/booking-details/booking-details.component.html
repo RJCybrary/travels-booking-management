@@ -1,0 +1,91 @@
+<section class="page" *ngIf="!loading() && booking() as b; else loadingTpl">
+  <div class="page-head">
+    <div>
+      <h2>{{ b.booking_id }}</h2>
+      <p>{{ b.from_address }} → {{ b.to_address }}</p>
+    </div>
+    <div class="head-actions">
+      <a [routerLink]="['/app/bookings', b.id, 'edit']" class="ghost-btn">Edit</a>
+      <button type="button" class="ghost-btn" (click)="shareText()">Share</button>
+      <button type="button" class="danger-btn" (click)="deleteBooking()">Delete</button>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <article>
+      <h3>Trip</h3>
+      <p><span>Date</span><strong>{{ b.from_date }} · {{ b.session_time }}</strong></p>
+      <p><span>Bus</span><strong>{{ b.bus_type }}</strong></p>
+      <p><span>Distance</span><strong>{{ b.total_running_distance }} km</strong></p>
+      <p><span>Status</span><strong>{{ b.status }}</strong></p>
+    </article>
+
+    <article>
+      <h3>Customer</h3>
+      <p><span>Name</span><strong>{{ b.customername }}</strong></p>
+      <p><span>Mobile</span><strong>{{ b.mobile_number }}</strong></p>
+      <p><span>Address</span><strong>{{ b.address }}</strong></p>
+      <p><span>Booked by</span><strong>{{ b.username }}</strong></p>
+    </article>
+
+    <article>
+      <h3>Payments</h3>
+      <p><span>Total</span><strong>₹{{ b.asking_amount }}</strong></p>
+      <p><span>Paid</span><strong>₹{{ totalPaid() }}</strong></p>
+      <p><span>Balance</span><strong>₹{{ balance() }}</strong></p>
+      <button type="button" class="primary-btn" (click)="showPayment.set(true)">Add Payment</button>
+    </article>
+  </div>
+
+  <div class="panel">
+    <h3>Update Status</h3>
+    <div class="inline-form">
+      <select [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event)">
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+      <button type="button" (click)="updateStatus()">Save Status</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Payment History</h3>
+    <div class="payment-list" *ngIf="payments().length; else noPay">
+      <div *ngFor="let p of payments()" class="payment-row">
+        <strong>₹{{ p.payment_received }}</strong>
+        <span>{{ p.payment_method }}</span>
+        <span>{{ p.payment_date }}</span>
+      </div>
+    </div>
+    <ng-template #noPay><p class="muted">No payments yet.</p></ng-template>
+  </div>
+
+  <div class="panel" *ngIf="b.other_remark">
+    <h3>Remarks</h3>
+    <p>{{ b.other_remark }}</p>
+  </div>
+
+  <div class="modal" *ngIf="showPayment()">
+    <div class="modal-card">
+      <h3>Add Payment</h3>
+      <label>
+        <span>Amount</span>
+        <input type="number" [ngModel]="paymentAmount()" (ngModelChange)="paymentAmount.set($event)" />
+      </label>
+      <label>
+        <span>Method</span>
+        <select [ngModel]="paymentMethod()" (ngModelChange)="paymentMethod.set($event)">
+          <option *ngFor="let m of paymentMethods" [value]="m.value">{{ m.label }}</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" (click)="showPayment.set(false)">Cancel</button>
+        <button type="button" class="primary-btn" (click)="submitPayment()">Save</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #loadingTpl>
+  <p class="state" *ngIf="loading()">Loading booking...</p>
+  <p class="state error" *ngIf="!loading() && error()">{{ error() }}</p>
+</ng-template>

@@ -1,0 +1,130 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+}
+
+.hero-panel {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(11, 58, 74, 0.55), rgba(15, 76, 92, 0.35)),
+    url('https://images.unsplash.com/photo-1544620341-9adc1c2c76d0?auto=format&fit=crop&w=1600&q=80')
+      center/cover;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(8, 28, 34, 0.45));
+}
+
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  background:
+    radial-gradient(circle at top right, rgba(217, 119, 6, 0.12), transparent 35%),
+    linear-gradient(180deg, #f7fafb, #eef4f6);
+}
+
+.brand {
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #d97706;
+    color: #fff7ed;
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    color: #0b3a4a;
+    line-height: 1.1;
+  }
+
+  p {
+    margin: 0.75rem 0 0;
+    color: #4f646b;
+    max-width: 28rem;
+    line-height: 1.5;
+  }
+}
+
+.login-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 420px;
+
+  label {
+    display: grid;
+    gap: 0.4rem;
+
+    span {
+      font-size: 0.86rem;
+      color: #35545c;
+      font-weight: 600;
+    }
+  }
+
+  input {
+    border: 1px solid #c7d5da;
+    background: #fff;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    font: inherit;
+    color: #163a44;
+
+    &:focus {
+      outline: 2px solid rgba(15, 76, 92, 0.35);
+      border-color: #0f4c5c;
+    }
+  }
+
+  button {
+    margin-top: 0.35rem;
+    border: 0;
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    background: #0f4c5c;
+    color: #edf6f8;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background: #0b3a4a;
+      transform: translateY(-1px);
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+  }
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-panel {
+    min-height: 28vh;
+  }
+}

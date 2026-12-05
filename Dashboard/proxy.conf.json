@@ -1,0 +1,8 @@
+{
+  "/satabdi": {
+    "target": "https://techwithus.in",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

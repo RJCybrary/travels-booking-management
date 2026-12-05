@@ -1,0 +1,52 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>Buses</h2>
+      <p>Add and manage fleet details.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()">
+      <h3>Add New Bus</h3>
+      <label>
+        <span>Bus Name</span>
+        <input type="text" formControlName="bus_name" />
+      </label>
+      <label>
+        <span>Registration Number</span>
+        <input type="text" formControlName="bus_number" />
+      </label>
+      <label>
+        <span>Type</span>
+        <select formControlName="bus_type">
+          <option *ngFor="let type of busTypes" [value]="type">{{ type }}</option>
+        </select>
+      </label>
+      <label>
+        <span>Capacity</span>
+        <input type="number" formControlName="bus_capacity" min="1" />
+      </label>
+      <p class="ok" *ngIf="message()">{{ message() }}</p>
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Add Bus' }}
+      </button>
+    </form>
+
+    <div class="panel">
+      <h3>Bus List</h3>
+      <p *ngIf="loading()" class="muted">Loading...</p>
+      <div class="list" *ngIf="!loading()">
+        <article *ngFor="let bus of buses()">
+          <div>
+            <strong>{{ bus.bus_name }}</strong>
+            <p>{{ bus.bus_number }} · {{ bus.bustype }} · {{ bus.buscapacity }} seats</p>
+          </div>
+          <button type="button" (click)="deleteBus(bus)">Delete</button>
+        </article>
+        <p class="muted" *ngIf="!buses().length">No buses found.</p>
+      </div>
+    </div>
+  </div>
+</section>

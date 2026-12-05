@@ -1,0 +1,46 @@
+<div class="shell" [class.menu-open]="menuOpen()">
+  <aside class="sidebar">
+    <div class="brand-block">
+      <p class="brand-mark">SST</p>
+      <div>
+        <h1>Sahu Shatabdi</h1>
+        <p>Travels Operations</p>
+      </div>
+    </div>
+
+    <div class="user-card" *ngIf="auth.user() as user">
+      <strong>{{ user.name }}</strong>
+      <span>{{ user.user_type || 'Staff' }}</span>
+    </div>
+
+    <nav>
+      <a
+        *ngFor="let item of navItems"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        (click)="closeMenu()"
+      >
+        {{ item.label }}
+      </a>
+    </nav>
+
+    <button type="button" class="logout-btn" (click)="logout()">Logout</button>
+  </aside>
+
+  <div class="backdrop" (click)="closeMenu()"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="menu-btn" (click)="toggleMenu()" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title">
+        <strong>Sahu Shatabdi Travels</strong>
+        <span>Admin Dashboard</span>
+      </div>
+    </header>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

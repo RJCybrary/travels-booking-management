@@ -1,0 +1,92 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>{{ isEdit() ? 'Update Booking' : 'New Booking' }}</h2>
+      <p>Same fields and API flow as the mobile app.</p>
+    </div>
+    <a routerLink="/app/home" class="ghost-btn">Back</a>
+  </div>
+
+  <p class="state" *ngIf="loading()">Loading...</p>
+  <p class="state error" *ngIf="error()">{{ error() }}</p>
+
+  <form class="form-grid" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading()">
+    <label>
+      <span>Travel Date</span>
+      <input type="date" formControlName="from_date" />
+    </label>
+
+    <label>
+      <span>Departure Time</span>
+      <input type="time" formControlName="session" />
+    </label>
+
+    <label>
+      <span>From City</span>
+      <input type="text" formControlName="from_city" placeholder="From" />
+    </label>
+
+    <label>
+      <span>To City</span>
+      <input type="text" formControlName="to_city" placeholder="To" />
+    </label>
+
+    <label class="full">
+      <span>Bus</span>
+      <select formControlName="bus_type">
+        <option value="">Select Bus</option>
+        <option *ngFor="let option of busOptions()" [value]="option">{{ option }}</option>
+      </select>
+    </label>
+
+    <label>
+      <span>Kilometers</span>
+      <input type="number" formControlName="kilometer" min="0" />
+    </label>
+
+    <label>
+      <span>Total Amount</span>
+      <input type="number" formControlName="total_amount" min="0" />
+    </label>
+
+    <label>
+      <span>Advance Amount</span>
+      <input type="number" formControlName="advance_amount" min="0" />
+    </label>
+
+    <label>
+      <span>Payment Method</span>
+      <select formControlName="selected_payment_method">
+        <option *ngFor="let method of paymentMethods" [value]="method.value">
+          {{ method.label }}
+        </option>
+      </select>
+    </label>
+
+    <label>
+      <span>Customer Name</span>
+      <input type="text" formControlName="customer_name" />
+    </label>
+
+    <label>
+      <span>Mobile</span>
+      <input type="tel" formControlName="mobile" maxlength="10" />
+    </label>
+
+    <label class="full">
+      <span>Address</span>
+      <input type="text" formControlName="address" />
+    </label>
+
+    <label class="full">
+      <span>Remarks</span>
+      <textarea rows="3" formControlName="notes"></textarea>
+    </label>
+
+    <div class="actions full">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : isEdit() ? 'Update Booking' : 'Create Booking' }}
+      </button>
+    </div>
+  </form>
+</section>
