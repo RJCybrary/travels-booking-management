@@ -28,7 +28,7 @@ if (!$requestData) {
 }
 
 // Required fields validation
-$required_fields = ['bus_name', 'bus_number', 'bus_type', 'bus_capacity', 'added_by'];
+$required_fields = ['bus_name', 'bus_number', 'bus_type', 'bus_capacity'];
 
 foreach ($required_fields as $field) {
     if (!isset($requestData[$field]) || empty(trim($requestData[$field]))) {
@@ -42,14 +42,15 @@ $bus_name = trim($requestData['bus_name']);
 $bus_number = trim($requestData['bus_number']);
 $bus_type = trim($requestData['bus_type']);
 $bus_capacity = intval($requestData['bus_capacity']);
-$added_by = intval($requestData['added_by']); // Assuming user ID is numeric
+$added_by = (int)auth_user()['userid'];
+$owner_id = auth_write_owner_id($requestData['filter_owner_id'] ?? null);
+auth_enforce_limit($conn, $owner_id, 'buses');
 
-// Insert query using prepared statements
-$insertQuery = "INSERT INTO busdetailstable (bus_name, bus_number, bustype, buscapacity, added_by) 
-                VALUES (?, ?, ?, ?, ?)";
+$insertQuery = "INSERT INTO busdetailstable (bus_name, bus_number, bustype, buscapacity, added_by, owner_id) 
+                VALUES (?, ?, ?, ?, ?, ?)";
 
 $stmt = mysqli_prepare($conn, $insertQuery);
-mysqli_stmt_bind_param($stmt, "sssii", $bus_name, $bus_number, $bus_type, $bus_capacity, $added_by);
+mysqli_stmt_bind_param($stmt, "sssiii", $bus_name, $bus_number, $bus_type, $bus_capacity, $added_by, $owner_id);
 
 if (mysqli_stmt_execute($stmt)) {
     echo json_encode([

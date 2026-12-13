@@ -1,30 +1,30 @@
 <?php
-include 'include/conn.php';
-
-$status = isset($_POST['status']) ? trim($_POST['status']) : ''; // Get status if provided
-
-// Debugging: Log received status
-error_log("Bus Status received: " . $status);
-
-$query = "SELECT * FROM `busdetailstable` WHERE activeStatus = 'Y' and deleteStatus = 'N' ORDER BY id ASC "; // Only fetch active buses
-
-
-$stmt = $conn->prepare($query);
-
-if (!empty($status)) {
-    $stmt->bind_param("s", $status);
+if (!isset($conn)) {
+    include 'include/conn.php';
 }
 
+$ownerId = auth_read_owner_id();
+$query = "SELECT id, bus_name, bus_number, bus_image, bustype, buscapacity, added_by, activeStatus, deleteStatus, owner_id FROM busdetailstable WHERE activeStatus = 'Y' AND deleteStatus = 'N'";
+$types = '';
+$params = [];
+if ($ownerId !== null) {
+    $query .= " AND owner_id = ?";
+    $types .= 'i';
+    $params[] = $ownerId;
+}
+$query .= " ORDER BY id ASC";
+
+$stmt = $conn->prepare($query);
+if ($types !== '') {
+    $stmt->bind_param($types, ...$params);
+}
 $stmt->execute();
 $result = $stmt->get_result();
 
 $buses = [];
-
 while ($row = $result->fetch_assoc()) {
     $buses[] = $row;
 }
-
-$response = [];
 
 if (count($buses) > 0) {
     $response = [
@@ -39,10 +39,7 @@ if (count($buses) > 0) {
     ];
 }
 
-// Return JSON response
 header('Content-Type: application/json');
 echo json_encode(["Response" => $response]);
-
 $stmt->close();
-$conn->close();
 ?>

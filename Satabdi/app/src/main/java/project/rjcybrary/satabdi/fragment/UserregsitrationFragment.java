@@ -29,7 +29,9 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+import project.rjcybrary.satabdi.api.AuthJsonRequest;
+import project.rjcybrary.satabdi.api.AuthQueue;
+import project.rjcybrary.satabdi.api.AuthStringRequest;
 import com.google.gson.Gson;
 
 import org.json.JSONArray;
@@ -123,7 +125,6 @@ public class UserregsitrationFragment extends Fragment implements UserListAdapte
                     // Get Spinner Selected Values
                     String selectedBusType = spinnerGender.getSelectedItem().toString();
                     jsonObject.put("gender", selectedBusType);
-                    jsonObject.put("createdby", sessionManager.getUserId());
 
                     // Send Data to API
                     sendBusDetailsRequest(jsonObject);
@@ -165,7 +166,7 @@ public class UserregsitrationFragment extends Fragment implements UserListAdapte
         Log.d(TAG + "_API_URL", "Requesting: " + url);
         myProgressDialog.show();
 
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, jsonObject,
+        JsonObjectRequest jsonObjectRequest = new AuthJsonRequest(Request.Method.POST, url, jsonObject,
                 response -> {
                     try {
                         Log.d(TAG + "_RESPONSE", "API Response: " + response.toString());
@@ -203,24 +204,17 @@ public class UserregsitrationFragment extends Fragment implements UserListAdapte
                     }
                     Log.e(TAG + "_ERROR_VOLLEY", "Volley Error: " + error.toString());
 
-                    jj_utils.showErrorDialog(getContext(),"Network Error!", "Failed to connect. Please check your internet.");
+                    jj_utils.showErrorDialog(getContext(), "Could not add user", jj_utils.serverMessage(error, "Failed to connect. Please check your internet."));
                     myProgressDialog.dismiss();
-                }) {
-            @Override
-            public Map<String, String> getHeaders() {
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Content-Type", "application/json");
-                return headers;
-            }
-        };
+                });
 
-        RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+        RequestQueue requestQueue = AuthQueue.queue(requireContext());
         requestQueue.add(jsonObjectRequest);
     }
 
     private void getUserList() {
         myProgressDialog.show();
-        StringRequest stringRequest = new StringRequest(Request.Method.POST, BASE_URL + "?api=getuserlist",
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.POST, BASE_URL + "?api=getuserlist",
                 response -> {
                     if (response != null) {
                         try {
@@ -303,7 +297,7 @@ public class UserregsitrationFragment extends Fragment implements UserListAdapte
         String url = BASE_URL + "?api=deleteuser"; // Replace with your actual API endpoint
         myProgressDialog.show();
 
-        StringRequest request = new StringRequest(Request.Method.POST, url,
+        StringRequest request = new AuthStringRequest(Request.Method.POST, url,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -344,7 +338,7 @@ public class UserregsitrationFragment extends Fragment implements UserListAdapte
             }
         };
 
-        RequestQueue queue = Volley.newRequestQueue(context);
+        RequestQueue queue = AuthQueue.queue(context);
         queue.add(request);
     }
 

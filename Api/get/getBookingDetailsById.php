@@ -13,9 +13,11 @@ FROM bookingtable b
 JOIN customertable c on c.id = b.customer_id
 JOIN usertable u on u.userid = b.booked_by
 JOIN runningtypetable r on r.id = b.running_type
-WHERE b.id = ?";
+WHERE b.id = ? AND (b.owner_id = ? OR ? = 0)";
     $bookingStmt = $conn->prepare($bookingQuery);
-    $bookingStmt->bind_param("s", $booking_id);
+    $scopeOwner = auth_read_owner_id();
+    $scope = $scopeOwner === null ? 0 : (int)$scopeOwner;
+    $bookingStmt->bind_param("sii", $booking_id, $scope, $scope);
     $bookingStmt->execute();
     $bookingResult = $bookingStmt->get_result();
 

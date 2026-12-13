@@ -36,7 +36,8 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+import project.rjcybrary.satabdi.api.AuthQueue;
+import project.rjcybrary.satabdi.api.AuthStringRequest;
 import com.google.gson.Gson;
 
 import org.json.JSONArray;
@@ -239,7 +240,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
 
         String url = BASE_URL + "?api=sharemonthdata&month_year=" + monthYear + "&status="+status;
 
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, url,
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.GET, url,
                 response -> {
                     try {
                         JSONObject jsonObject = new JSONObject(response);
@@ -337,7 +338,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
 
     private void fetchLatestBookings(String status) {
         myProgressDialog.show();
-        StringRequest stringRequest = new StringRequest(Request.Method.POST, BASE_URL + "?api=latestbooking",
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.POST, BASE_URL + "?api=latestbooking",
                 response -> {
                     if (response != null) {
                         try {
@@ -420,7 +421,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
 
     private void fetchBusList(String status) {
         myProgressDialog.show();
-        StringRequest stringRequest = new StringRequest(Request.Method.POST, BASE_URL + "?api=getbuslist",
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.POST, BASE_URL + "?api=getbuslist",
                 response -> {
                     if (response != null) {
                         try {
@@ -620,7 +621,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
     public void updateBookingStatus(String bookingId, String selectedStatus, Context context, HomeFragment fragment) {
         String url = BASE_URL + "?api=updateStatus"; // Replace with your actual API URL
         myProgressDialog.show();
-        StringRequest request = new StringRequest(Request.Method.POST, url,
+        StringRequest request = new AuthStringRequest(Request.Method.POST, url,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -659,7 +660,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
             }
         };
 
-        RequestQueue queue = Volley.newRequestQueue(context);
+        RequestQueue queue = AuthQueue.queue(context);
         queue.add(request);
     }
 

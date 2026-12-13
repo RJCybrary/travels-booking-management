@@ -1,8 +1,9 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { BOOKING_STATUSES, Booking, BookingStatus } from '../../core/models/api.models';
 
 @Component({
@@ -25,10 +26,18 @@ export class HomeComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly search = signal('');
+  readonly totals = signal<any>(null);
+  private readonly auth = inject(AuthService);
 
   constructor(private readonly api: ApiService) {}
 
   ngOnInit(): void {
+    if (this.auth.isSuperAdmin()) {
+      this.api.getOwnerBoard().subscribe({
+        next: (board) => this.totals.set(board.totals),
+        error: () => this.totals.set(null)
+      });
+    }
     this.loadBookings();
   }
 

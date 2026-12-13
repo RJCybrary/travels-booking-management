@@ -21,5 +21,22 @@ export const guestGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.createUrlTree(['/app/home']);
+  return router.createUrlTree([auth.landingPath()]);
+};
+
+export const superGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.isSuperAdmin() ? true : router.createUrlTree([auth.landingPath()]);
+};
+
+export const featureGuard = (feature: string): CanActivateFn => {
+  return () => {
+    const auth = inject(AuthService);
+    const router = inject(Router);
+    if (!auth.isLoggedIn()) {
+      return router.createUrlTree(['/login']);
+    }
+    return auth.can(feature) ? true : router.createUrlTree([auth.landingPath()]);
+  };
 };

@@ -31,7 +31,7 @@ if (!$requestData) {
 $required_fields = [
     'customer_name', 'mobile', 'address', 'from_city', 'to_city',
     'from_date', 'bus_type', 'session', 'kilometer',
-    'total_amount', 'notes', 'booked_by'
+    'total_amount', 'notes'
 ];
 
 foreach ($required_fields as $field) {
@@ -54,15 +54,15 @@ $kilometer = trim($requestData['kilometer']);
 $total_amount = floatval($requestData['total_amount']);
 $advance_amount = floatval($requestData['advance_amount']);
 $notes = trim($requestData['notes']);
-// $running_type = trim($requestData['selected_running_type']);
 $running_type = "3";
-$payment_method = trim($requestData['selected_payment_method']);
-$booked_by = trim($requestData['booked_by']);
+$payment_method = trim($requestData['selected_payment_method'] ?? 'Cash');
+$booked_by = (string)auth_user()['userid'];
+$owner_id = auth_write_owner_id($requestData['filter_owner_id'] ?? null);
+auth_enforce_limit($conn, $owner_id, 'bookings');
 
-// Step 1: Check if customer exists
-$checkQuery = "SELECT id FROM customertable WHERE mobile_number = ?";
+$checkQuery = "SELECT id FROM customertable WHERE mobile_number = ? AND owner_id = ?";
 $checkStmt = mysqli_prepare($conn, $checkQuery);
-mysqli_stmt_bind_param($checkStmt, "s", $mobile);
+mysqli_stmt_bind_param($checkStmt, "si", $mobile, $owner_id);
 mysqli_stmt_execute($checkStmt);
 mysqli_stmt_bind_result($checkStmt, $customer_id);
 mysqli_stmt_fetch($checkStmt);
@@ -70,9 +70,9 @@ mysqli_stmt_close($checkStmt);
 
 // If customer doesn't exist, insert into customertable
 if (!$customer_id) {
-    $insertCustomerQuery = "INSERT INTO customertable (name, mobile_number, address) VALUES (?, ?, ?)";
+    $insertCustomerQuery = "INSERT INTO customertable (name, mobile_number, address, owner_id) VALUES (?, ?, ?, ?)";
     $customerStmt = mysqli_prepare($conn, $insertCustomerQuery);
-    mysqli_stmt_bind_param($customerStmt, "sss", $customer_name, $mobile, $address);
+    mysqli_stmt_bind_param($customerStmt, "sssi", $customer_name, $mobile, $address, $owner_id);
     
     if (mysqli_stmt_execute($customerStmt)) {
         $customer_id = mysqli_insert_id($conn);
@@ -104,11 +104,11 @@ $booking_id = generateBookingID($conn);
 
 // Step 3: Insert booking details
 $insertBookingQuery = "INSERT INTO bookingtable 
-    (booking_id, customer_id, from_address, to_address, from_date, bus_type, session_time, total_running_distance, running_type, asking_amount, other_remark, booked_by) 
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    (booking_id, customer_id, from_address, to_address, from_date, bus_type, session_time, total_running_distance, running_type, asking_amount, other_remark, booked_by, owner_id) 
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 $bookingStmt = mysqli_prepare($conn, $insertBookingQuery);
-mysqli_stmt_bind_param($bookingStmt, "ssssssssssss", $booking_id, $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by);
+mysqli_stmt_bind_param($bookingStmt, "ssssssssssssi", $booking_id, $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id);
 
 if (!mysqli_stmt_execute($bookingStmt)) {
     echo json_encode(["Message" => "Failed to add booking", "Success" => 0, "Error" => mysqli_error($conn)]);

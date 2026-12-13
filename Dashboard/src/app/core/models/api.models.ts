@@ -3,6 +3,21 @@ export interface UserSession {
   name: string;
   mobile: string;
   user_type: string;
+  role?: string;
+  owner_id?: string | number | null;
+  owner_name?: string | null;
+  token?: string;
+  features?: string[];
+  subscription?: {
+    plan_name?: string;
+    status?: string;
+    starts_at?: string;
+    ends_at?: string;
+    max_buses?: number;
+    max_staff?: number;
+    max_bookings_month?: number;
+    features?: string[];
+  } | null;
 }
 
 export interface LoginResponse {
@@ -29,6 +44,7 @@ export interface Booking {
   status: string;
   runningtype?: string;
   other_remark?: string;
+  OwnerName?: string;
 }
 
 export interface BookingDetails {
@@ -101,7 +117,6 @@ export interface BookingPayload {
   advance_amount: string;
   notes: string;
   selected_payment_method: string;
-  booked_by: string;
   bookingNumber?: string;
 }
 
@@ -126,6 +141,15 @@ export const BUS_TYPES = [
   'Sleeper Non-AC',
   'Seater AC',
   'Seater Non-AC'
+];
+
+export const FEATURES = [
+  { code: 'bookings', label: 'Bookings' },
+  { code: 'payments', label: 'Payments' },
+  { code: 'buses', label: 'Buses' },
+  { code: 'customers', label: 'Customers' },
+  { code: 'schedule', label: 'Monthly schedule' },
+  { code: 'users', label: 'Users' }
 ];
 
 export const PAYMENT_METHODS = [

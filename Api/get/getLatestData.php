@@ -1,5 +1,5 @@
 <?php
-include '../include/conn.php'; // Adjust path if needed
+include __DIR__ . '/../include/conn.php'; // Adjust path if needed
 
 // Fetch and sanitize inputs from GET
 $bus_number = isset($_GET['bus_number']) ? trim($_GET['bus_number']) : '';
@@ -35,11 +35,20 @@ $query = "
         AND b.deletestatus = 'N' 
         AND b.status = ?
         AND b.bus_type LIKE CONCAT(?, '%')
-    ORDER BY SUBSTRING_INDEX(b.bus_type, ' ', 1) ASC, STR_TO_DATE(b.from_date, '%Y-%m-%d') ASC
 ";
 
+$types = "ss";
+$params = [$status, $bus_number];
+$ownerId = auth_read_owner_id();
+if ($ownerId !== null) {
+    $query .= " AND b.owner_id = ? ";
+    $types .= "i";
+    $params[] = $ownerId;
+}
+$query .= " ORDER BY SUBSTRING_INDEX(b.bus_type, ' ', 1) ASC, STR_TO_DATE(b.from_date, '%Y-%m-%d') ASC";
+
 $stmt = $conn->prepare($query);
-$stmt->bind_param("ss", $status, $bus_number);
+$stmt->bind_param($types, ...$params);
 $stmt->execute();
 $result = $stmt->get_result();
 

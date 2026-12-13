@@ -9,38 +9,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $id = intval($_POST['id']);
         $deleteStatus = strtoupper(trim($_POST['deleteStatus']));
 
-        // Validate deleteStatus
         if (!in_array($deleteStatus, ['Y', 'N'])) {
             $response["success"] = false;
             $response["message"] = "Invalid deleteStatus value. Allowed values: 'Y' or 'N'";
         } else {
-            // Check if booking exists
-            $checkStmt = $conn->prepare("SELECT id FROM bookingtable WHERE id = ?");
-            $checkStmt->bind_param("i", $id);
-            $checkStmt->execute();
-            $checkStmt->store_result();
+            $booking = auth_fetch_booking($conn, $id, false);
+            $ownerId = (int)$booking['owner_id'];
+            $stmt = $conn->prepare("UPDATE bookingtable SET deleteStatus = ? WHERE id = ? AND owner_id = ?");
+            $stmt->bind_param("sii", $deleteStatus, $id, $ownerId);
 
-            if ($checkStmt->num_rows > 0) {
-                $checkStmt->close();
-
-                // Update deleteStatus in bookingtable
-                $stmt = $conn->prepare("UPDATE bookingtable SET deleteStatus = ? WHERE id = ?");
-                $stmt->bind_param("si", $deleteStatus, $id);
-
-                if ($stmt->execute()) {
-                    $response["success"] = true;
-                    $response["message"] = "Booking deleteStatus updated successfully";
-                    $response["bookingid"] = $booking_id;
-                } else {
-                    $response["success"] = false;
-                    $response["message"] = "Failed to update booking deleteStatus";
-                }
-
-                $stmt->close();
+            if ($stmt->execute()) {
+                $response["success"] = true;
+                $response["message"] = "Booking deleteStatus updated successfully";
+                $response["bookingid"] = $id;
             } else {
                 $response["success"] = false;
-                $response["message"] = "No booking found with ID: $id";
+                $response["message"] = "Failed to update booking deleteStatus";
             }
+            $stmt->close();
         }
     } else {
         $response["success"] = false;

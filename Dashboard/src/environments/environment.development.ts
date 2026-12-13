@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
   // Proxied by proxy.conf.json during ng serve
-  apiBaseUrl: '/satabdi/'
+  apiBaseUrl: '/travels-booking/api/'
 };

@@ -38,7 +38,7 @@ export class LoginComponent {
     this.auth.login(user_name.trim(), password).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/app/home']);
+        this.router.navigateByUrl(this.auth.landingPath());
       },
       error: (err) => {
         this.loading.set(false);

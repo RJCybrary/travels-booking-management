@@ -16,6 +16,7 @@ import org.json.JSONObject;
 
 import java.util.Map;
 
+import project.rjcybrary.satabdi.api.AuthStringRequest;
 import project.rjcybrary.satabdi.api.MyApplication;
 
 public class ApiMaster {
@@ -39,7 +40,7 @@ public class ApiMaster {
         String finalUrl = urlBuilder.toString();
         Log.d("API_CALL", "Requesting URL: " + finalUrl);
 
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, finalUrl,
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.GET, finalUrl,
                 response -> {
                     try {
                         JSONObject jsonObject = new JSONObject(response);

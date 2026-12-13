@@ -30,7 +30,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+import project.rjcybrary.satabdi.api.AuthQueue;
 import com.google.gson.Gson;
 
 import org.json.JSONArray;
@@ -136,10 +136,43 @@ public class LoginActivity extends AppCompatActivity {
                                 String name = userDetails.getString("name");
                                 String mobile = userDetails.getString("mobile");
                                 String userType = userDetails.getString("user_type");
+                                String role = userDetails.optString("role", "staff");
+                                String token = userDetails.optString("token", jsonResponse.optString("token", ""));
 
-                                // Save data to SharedPreferences
+                                if ("superadmin".equals(role)) {
+                                    Toast.makeText(LoginActivity.this, "Super admin uses the admin portal.", Toast.LENGTH_LONG).show();
+                                    myProgressDialog.dismiss();
+                                    return;
+                                }
+                                if (token.isEmpty()) {
+                                    Toast.makeText(LoginActivity.this, "Login did not return a session.", Toast.LENGTH_SHORT).show();
+                                    myProgressDialog.dismiss();
+                                    return;
+                                }
+
+                                StringBuilder features = new StringBuilder();
+                                JSONArray featureArray = userDetails.optJSONArray("features");
+                                if (featureArray != null) {
+                                    for (int i = 0; i < featureArray.length(); i++) {
+                                        if (features.length() > 0) {
+                                            features.append(',');
+                                        }
+                                        features.append(featureArray.optString(i));
+                                    }
+                                }
+
+                                String planName = "";
+                                String subscriptionStatus = "";
+                                String endsAt = "";
+                                JSONObject subscription = userDetails.optJSONObject("subscription");
+                                if (subscription != null) {
+                                    planName = subscription.optString("plan_name");
+                                    subscriptionStatus = subscription.optString("status");
+                                    endsAt = subscription.optString("ends_at");
+                                }
+
                                 SessionManager sessionManager = new SessionManager(LoginActivity.this);
-                                sessionManager.saveUserData(userId, name, mobile, userType);
+                                sessionManager.saveUserData(userId, name, mobile, userType, token, role, features.toString(), planName, subscriptionStatus, endsAt);
 
                                 // Navigate to HomeActivity
                                 Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
@@ -180,7 +213,7 @@ public class LoginActivity extends AppCompatActivity {
             }
         };
 
-        Volley.newRequestQueue(LoginActivity.this).add(stringRequest);
+        AuthQueue.queue(LoginActivity.this).add(stringRequest);
     }
 
 

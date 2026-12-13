@@ -1,9 +1,9 @@
 <?php
 // Copy this file to conn.php and fill in your database credentials.
 $servername = "localhost";
-$username = "YOUR_DB_USER";
+$username = "u606446288_travelsbooking";
 $password = "YOUR_DB_PASSWORD";
-$dbname = "YOUR_DB_NAME";
+$dbname = "u606446288_travelsbooking";
 
 date_default_timezone_set("Asia/Kolkata");
 

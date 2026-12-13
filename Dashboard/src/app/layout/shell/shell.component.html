@@ -3,19 +3,28 @@
     <div class="brand-block">
       <p class="brand-mark">SST</p>
       <div>
-        <h1>Sahu Shatabdi</h1>
-        <p>Travels Operations</p>
+        <h1>{{ auth.isSuperAdmin() ? 'Techwithus' : (auth.user()?.owner_name || 'Agency') }}</h1>
+        <p>{{ auth.isSuperAdmin() ? 'Subscription control' : 'Travels Operations' }}</p>
       </div>
     </div>
 
     <div class="user-card" *ngIf="auth.user() as user">
       <strong>{{ user.name }}</strong>
-      <span>{{ user.user_type || 'Staff' }}</span>
+      <span>{{ user.role || user.user_type || 'Staff' }}</span>
+      <span *ngIf="user.subscription as sub">{{ sub.plan_name }} · {{ sub.status }} · until {{ sub.ends_at }}</span>
     </div>
+
+    <label class="owner-filter" *ngIf="auth.isSuperAdmin()">
+      <span>View owner</span>
+      <select [ngModel]="auth.viewOwnerId()" (ngModelChange)="onOwnerChange($event)">
+        <option value="">All owners</option>
+        <option *ngFor="let owner of owners()" [value]="owner.id">{{ owner.name }}</option>
+      </select>
+    </label>
 
     <nav>
       <a
-        *ngFor="let item of navItems"
+        *ngFor="let item of navItems()"
         [routerLink]="item.path"
         routerLinkActive="active"
         (click)="closeMenu()"
@@ -35,8 +44,8 @@
         <span></span><span></span><span></span>
       </button>
       <div class="topbar-title">
-        <strong>Sahu Shatabdi Travels</strong>
-        <span>Admin Dashboard</span>
+        <strong>{{ auth.isSuperAdmin() ? 'Techwithus' : (auth.user()?.owner_name || 'Agency') }}</strong>
+        <span>{{ auth.isSuperAdmin() ? 'Platform' : 'Operations' }}</span>
       </div>
     </header>
     <main class="content">

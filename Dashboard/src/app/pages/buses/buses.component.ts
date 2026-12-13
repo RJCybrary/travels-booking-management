@@ -2,7 +2,6 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
-import { AuthService } from '../../core/services/auth.service';
 import { BUS_TYPES, Bus } from '../../core/models/api.models';
 
 @Component({
@@ -15,7 +14,6 @@ import { BUS_TYPES, Bus } from '../../core/models/api.models';
 export class BusesComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(ApiService);
-  private readonly auth = inject(AuthService);
 
   readonly busTypes = BUS_TYPES;
   readonly buses = signal<Bus[]>([]);
@@ -63,8 +61,7 @@ export class BusesComponent implements OnInit {
 
     this.api
       .addBus({
-        ...raw,
-        added_by: this.auth.getUserId()
+        ...raw
       })
       .subscribe({
         next: (res) => {

@@ -1,5 +1,5 @@
 <?php
-include '../include/conn.php';
+include __DIR__ . '/../include/conn.php';
 
 // Get and sanitize inputs
 $month_year = isset($_GET['month_year']) ? trim($_GET['month_year']) : ''; // Format: YYYY-MM
@@ -52,6 +52,13 @@ if ($status === 'Other') {
     $query .= " AND STR_TO_DATE(b.from_date, '%Y-%m-%d') >= CURDATE() AND b.status = ? ";
     $params[] = $status;
     $types .= 's';
+}
+
+$ownerId = auth_read_owner_id();
+if ($ownerId !== null) {
+    $query .= " AND b.owner_id = ? ";
+    $params[] = $ownerId;
+    $types .= 'i';
 }
 
 // Final ordering

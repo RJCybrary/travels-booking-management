@@ -25,7 +25,7 @@ const htaccess = `# Sahu Shatabdi admin SPA
 DirectoryIndex index.html browser/index.html
 
 RewriteEngine On
-RewriteBase /satabdi/admin/
+RewriteBase /travels-booking/admin/
 
 # 1) Serve real files/folders at /admin/ (correct flat deploy)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -33,11 +33,11 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
 # 2) If files were uploaded nested as /admin/browser/, serve them from there
-RewriteCond %{DOCUMENT_ROOT}/satabdi/admin/browser/$1 -f
+RewriteCond %{DOCUMENT_ROOT}/travels-booking/admin/browser/$1 -f
 RewriteRule ^(.*)$ browser/$1 [L]
 
 # 3) Angular SPA fallback (flat layout)
-RewriteCond %{DOCUMENT_ROOT}/satabdi/admin/index.html -f
+RewriteCond %{DOCUMENT_ROOT}/travels-booking/admin/index.html -f
 RewriteRule ^ index.html [L]
 
 # 4) Angular SPA fallback (nested browser layout)
@@ -51,28 +51,28 @@ const uploadNote = `UPLOAD INSTRUCTIONS (Hostinger)
 
 CORRECT:
   Upload ALL files from this folder (Api/admin/) into:
-  public_html/satabdi/admin/
+  public_html/travels-booking/admin/
 
   Required result on server:
-    public_html/satabdi/admin/index.html
-    public_html/satabdi/admin/main-*.js
-    public_html/satabdi/admin/polyfills-*.js
-    public_html/satabdi/admin/styles-*.css
-    public_html/satabdi/admin/favicon.ico
-    public_html/satabdi/admin/.htaccess
+    public_html/travels-booking/admin/index.html
+    public_html/travels-booking/admin/main-*.js
+    public_html/travels-booking/admin/polyfills-*.js
+    public_html/travels-booking/admin/styles-*.css
+    public_html/travels-booking/admin/favicon.ico
+    public_html/travels-booking/admin/.htaccess
 
 WRONG (causes 403 Forbidden):
   Uploading Dashboard/dist/admin (creates admin/browser/...)
-  Leaving files nested as: public_html/satabdi/admin/browser/index.html
+  Leaving files nested as: public_html/travels-booking/admin/browser/index.html
 
 If you already uploaded the wrong structure (FAST FIX):
   Upload Api/fix-403-upload/index.html and Api/fix-403-upload/.htaccess
-  into public_html/satabdi/admin/ (keep existing browser/ folder).
+  into public_html/travels-booking/admin/ (keep existing browser/ folder).
 
 Or (BETTER):
   1. Delete server admin/ contents
   2. Upload this Api/admin/ folder contents (or Api/admin-upload.zip)
-  3. Open http://techwithus.in/satabdi/admin/
+  3. Open https://techwithus.in/travels-booking/admin/
 `;
 
 fs.writeFileSync(path.join(destDir, 'UPLOAD_INSTRUCTIONS.txt'), uploadNote, 'utf8');
@@ -84,7 +84,7 @@ try {
   }
   // PowerShell Compress-Archive on Windows
   const ps = `Compress-Archive -Path '${destDir}\\*' -DestinationPath '${zipPath}' -Force`;
-  execSync(`powershell -NoProfile -Command "${ps}"`, { stdio: 'inherit' });
+  execSync(`C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -Command "${ps}"`, { stdio: 'inherit' });
 } catch (err) {
   console.warn('Could not create zip automatically:', err.message);
 }
@@ -93,6 +93,6 @@ console.log('');
 console.log('Admin portal ready at:', destDir);
 console.log('Zip package:', zipPath);
 console.log('');
-console.log('IMPORTANT: Upload CONTENTS of Api/admin/ into public_html/satabdi/admin/');
+console.log('IMPORTANT: Upload CONTENTS of Api/admin/ into public_html/travels-booking/admin/');
 console.log('Do NOT upload Dashboard/dist/admin (that nested browser/ folder causes 403).');
-console.log('Live URL: http://techwithus.in/satabdi/admin/');
+console.log('Live URL: https://techwithus.in/travels-booking/admin/');

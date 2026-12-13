@@ -149,6 +149,19 @@ nav {
   }
 }
 
+.owner-filter {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+
+  select {
+    width: 100%;
+    border: 0;
+    border-radius: 8px;
+    padding: 0.45rem 0.5rem;
+  }
+}
+
 .menu-btn {
   width: 42px;
   height: 42px;

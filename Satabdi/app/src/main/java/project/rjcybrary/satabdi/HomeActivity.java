@@ -16,12 +16,13 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 import project.rjcybrary.satabdi.adapter.NavigationAdapter;
 import project.rjcybrary.satabdi.api.SessionManager;
 import project.rjcybrary.satabdi.fragment.BusEntryFragment;
+import project.rjcybrary.satabdi.fragment.CustomersFragment;
 import project.rjcybrary.satabdi.fragment.HomeFragment;
 import project.rjcybrary.satabdi.fragment.NewAppointmentFragment;
 import project.rjcybrary.satabdi.fragment.UserregsitrationFragment;
@@ -73,18 +74,42 @@ public class HomeActivity extends AppCompatActivity {
         // Retrieve user details from SharedPreferences
         String name = sessionManager.getUserName();
         String brand = sessionManager.getUserType();
+        String subscription = sessionManager.subscriptionLabel();
+        if (!subscription.isEmpty()) {
+            brand = brand + " · " + subscription;
+        }
 
-        // Set the user details in drawer
         farmerName.setText(name);
         drawerBrand.setText(brand);
     }
 
     private void setupNavigationMenu() {
-        List<String> menuItems = Arrays.asList("Home", "New Booking", "Add New Bus", "Add New User", "Logout");
+        List<String> menuItems = new ArrayList<>();
+        if (sessionManager.can("bookings")) {
+            menuItems.add("Home");
+            menuItems.add("New Booking");
+        }
+        if (sessionManager.can("buses")) {
+            menuItems.add("Buses");
+        }
+        if (sessionManager.can("customers")) {
+            menuItems.add("Customers");
+        }
+        if (sessionManager.can("users")) {
+            menuItems.add("Users");
+        }
+        if (sessionManager.can("schedule")) {
+            menuItems.add("Monthly");
+        }
+        menuItems.add("Logout");
 
         recyclerDrawerNavList.setLayoutManager(new LinearLayoutManager(this));
         NavigationAdapter adapter = new NavigationAdapter(menuItems, this::onMenuItemClick);
         recyclerDrawerNavList.setAdapter(adapter);
+
+        if (!menuItems.isEmpty() && !"Home".equals(menuItems.get(0)) && !"Logout".equals(menuItems.get(0))) {
+            onMenuItemClick(menuItems.get(0));
+        }
     }
 
 
@@ -99,10 +124,18 @@ public class HomeActivity extends AppCompatActivity {
                 fragment = new NewAppointmentFragment();
                 break;
             case "Add New Bus":
+            case "Buses":
                 fragment = new BusEntryFragment();
                 break;
+            case "Customers":
+                fragment = new CustomersFragment();
+                break;
             case "Add New User":
+            case "Users":
                 fragment = new UserregsitrationFragment();
+                break;
+            case "Monthly":
+                fragment = new HomeFragment();
                 break;
 //            case "Calender":
 //                fragment = new CalHomeFragment();

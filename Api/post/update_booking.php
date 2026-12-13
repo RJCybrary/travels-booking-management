@@ -26,7 +26,7 @@ if (!$requestData) {
 $required_fields = [
     'bookingNumber', 'customer_name', 'mobile', 'address', 'from_city', 'to_city',
     'from_date', 'bus_type', 'session', 'kilometer',
-    'total_amount', 'notes', 'booked_by'
+    'total_amount', 'notes'
 ];
 
 foreach ($required_fields as $field) {
@@ -53,15 +53,23 @@ $advance_amount = isset($requestData['advance_amount']) && $requestData['advance
     : 0.0;
 $notes = trim($requestData['notes']);
 $payment_method = isset($requestData['selected_payment_method']) ? trim($requestData['selected_payment_method']) : '';
-$booked_by = trim($requestData['booked_by']);
+$booked_by = (string)auth_user()['userid'];
 $running_type = "3";
+$owner_id = auth_write_owner_id($requestData['filter_owner_id'] ?? null);
 
-// Step 1: Update Customer Info
+$bookingRow = auth_fetch_booking($conn, $booking_id, false);
+if ((int)$bookingRow['owner_id'] !== $owner_id && auth_user()['role'] !== 'superadmin') {
+    auth_fail('Not found', 404);
+}
+if (auth_user()['role'] === 'superadmin') {
+    $owner_id = (int)$bookingRow['owner_id'];
+}
+
 $updateCustomerQuery = "UPDATE customertable 
     SET name = ?, address = ? 
-    WHERE mobile_number = ?";
+    WHERE mobile_number = ? AND owner_id = ?";
 $customerStmt = mysqli_prepare($conn, $updateCustomerQuery);
-mysqli_stmt_bind_param($customerStmt, "sss", $customer_name, $address, $mobile);
+mysqli_stmt_bind_param($customerStmt, "sssi", $customer_name, $address, $mobile, $owner_id);
 
 if (!mysqli_stmt_execute($customerStmt)) {
     echo json_encode(["Message" => "Failed to update customer", "Success" => 0, "Error" => mysqli_error($conn)]);
@@ -71,9 +79,9 @@ mysqli_stmt_close($customerStmt);
 
 // Step 2: Get Customer ID
 $customer_id = null;
-$checkQuery = "SELECT id FROM customertable WHERE mobile_number = ?";
+$checkQuery = "SELECT id FROM customertable WHERE mobile_number = ? AND owner_id = ?";
 $checkStmt = mysqli_prepare($conn, $checkQuery);
-mysqli_stmt_bind_param($checkStmt, "s", $mobile);
+mysqli_stmt_bind_param($checkStmt, "si", $mobile, $owner_id);
 mysqli_stmt_execute($checkStmt);
 mysqli_stmt_bind_result($checkStmt, $customer_id);
 mysqli_stmt_fetch($checkStmt);
@@ -96,11 +104,12 @@ $updateBookingQuery = "UPDATE bookingtable SET
     running_type = ?, 
     asking_amount = ?, 
     other_remark = ?, 
-    booked_by = ? 
-    WHERE id = ?";
+    booked_by = ?,
+    owner_id = ?
+    WHERE id = ? AND owner_id = ?";
 
 $bookingStmt = mysqli_prepare($conn, $updateBookingQuery);
-mysqli_stmt_bind_param($bookingStmt, "sssssssssssi", $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $booking_id);
+mysqli_stmt_bind_param($bookingStmt, "sssssssssssiii", $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id, $booking_id, $owner_id);
 
 if (!mysqli_stmt_execute($bookingStmt)) {
     echo json_encode(["Message" => "Failed to update booking", "Success" => 0, "Error" => mysqli_error($conn)]);

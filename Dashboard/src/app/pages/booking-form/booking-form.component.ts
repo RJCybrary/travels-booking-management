@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
-import { AuthService } from '../../core/services/auth.service';
 import { Bus, PAYMENT_METHODS } from '../../core/models/api.models';
 
 @Component({
@@ -16,7 +15,6 @@ import { Bus, PAYMENT_METHODS } from '../../core/models/api.models';
 export class BookingFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(ApiService);
-  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -119,7 +117,6 @@ export class BookingFormComponent implements OnInit {
     const payload = {
       ...raw,
       notes: raw.notes?.trim() || '-',
-      booked_by: this.auth.getUserId(),
       ...(this.isEdit() && this.bookingRowId
         ? { bookingNumber: this.bookingRowId }
         : {})

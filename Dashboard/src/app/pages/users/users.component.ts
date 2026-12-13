@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/services/auth.service';
-import { StaffUser } from '../../core/models/api.models';
+import { FEATURES, StaffUser } from '../../core/models/api.models';
 
 @Component({
   selector: 'app-users',
@@ -23,6 +23,11 @@ export class UsersComponent implements OnInit {
   readonly error = signal('');
   readonly message = signal('');
 
+  readonly featureOptions = signal(FEATURES.filter((item) => item.code !== 'users'));
+  readonly selectedFeatures = signal<string[]>(
+    FEATURES.filter((item) => item.code !== 'users').map((item) => item.code)
+  );
+
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
     mobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
@@ -32,6 +37,9 @@ export class UsersComponent implements OnInit {
 
 
   ngOnInit(): void {
+    const allowed = FEATURES.filter((item) => this.auth.can(item.code));
+    this.featureOptions.set(allowed);
+    this.selectedFeatures.set(allowed.filter((item) => item.code !== 'users').map((item) => item.code));
     this.loadUsers();
   }
 
@@ -66,7 +74,7 @@ export class UsersComponent implements OnInit {
         mobile: raw.mobile,
         email: raw.email || undefined,
         gender: raw.gender,
-        createdby: this.auth.getUserId()
+        features: this.selectedFeatures()
       })
       .subscribe({
         next: (res) => {
@@ -84,6 +92,22 @@ export class UsersComponent implements OnInit {
           this.error.set('Failed to add user.');
         }
       });
+  }
+
+  toggleFeature(code: string): void {
+    const current = this.selectedFeatures();
+    if (current.includes(code)) {
+      this.selectedFeatures.set(current.filter((item) => item !== code));
+    } else {
+      this.selectedFeatures.set([...current, code]);
+    }
+  }
+
+  featureText(user: StaffUser): string {
+    const raw = user['features'];
+    const features = Array.isArray(raw) ? raw.map((item) => String(item)) : [];
+    const role = typeof user['role'] === 'string' ? user['role'] : '';
+    return features.length ? features.join(', ') : role;
   }
 
   deleteUser(user: StaffUser): void {

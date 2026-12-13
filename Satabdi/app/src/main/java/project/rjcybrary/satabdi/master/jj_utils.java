@@ -6,6 +6,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.Toast;
 
+import com.android.volley.VolleyError;
+
+import org.json.JSONObject;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -15,6 +19,19 @@ import cn.pedant.SweetAlert.SweetAlertDialog;
 import project.rjcybrary.satabdi.HomeActivity;
 
 public class jj_utils {
+
+    public static String serverMessage(VolleyError error, String fallback) {
+        if (error != null && error.networkResponse != null && error.networkResponse.data != null) {
+            try {
+                JSONObject json = new JSONObject(new String(error.networkResponse.data));
+                if (json.has("Message")) {
+                    return json.getString("Message");
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return fallback;
+    }
 
     public static void showErrorDialog(Context context, String title, String message) {
         new SweetAlertDialog(context, SweetAlertDialog.ERROR_TYPE)

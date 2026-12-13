@@ -18,7 +18,7 @@ public class RetrofitClient {
                     .build();
 
             retrofit = new Retrofit.Builder()
-                    .baseUrl("https://rjtechx.fun/satabdi/")
+                    .baseUrl("https://techwithus.in/travels-booking/api/")
                     .addConverterFactory(GsonConverterFactory.create())
                     .client(client)
                     .build();

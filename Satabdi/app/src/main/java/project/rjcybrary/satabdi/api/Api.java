@@ -14,7 +14,7 @@ import retrofit2.http.Query;
 
 public interface Api {
 
-    String BASE_URL = "https://techwithus.in/satabdi/";
+    String BASE_URL = "https://techwithus.in/travels-booking/api/";
     @Multipart
     @POST("UploadQuery")
     Call<ApiResponse> uploadQuery(

@@ -8,9 +8,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['booking_id']) && isset($_POST['status'])) {
         $booking_id = $_POST['booking_id'];
         $status = $_POST['status'];
+        $booking = auth_fetch_booking($conn, $booking_id, true);
 
-        $stmt = $conn->prepare("UPDATE bookingtable SET status = ? WHERE booking_id = ?");
-        $stmt->bind_param("ss", $status, $booking_id);
+        $stmt = $conn->prepare("UPDATE bookingtable SET status = ? WHERE id = ? AND owner_id = ?");
+        $rowId = (int)$booking['id'];
+        $ownerId = (int)$booking['owner_id'];
+        $stmt->bind_param("sii", $status, $rowId, $ownerId);
 
         if ($stmt->execute()) {
             $response["success"] = true;

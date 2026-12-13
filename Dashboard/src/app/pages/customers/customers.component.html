@@ -1,0 +1,30 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>Customers</h2>
+      <p>Customers created from bookings for this owner.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form class="form" (ngSubmit)="load()">
+      <label>
+        <span>Search name or mobile</span>
+        <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" name="search" />
+      </label>
+      <button type="submit">Search</button>
+    </form>
+    <p *ngIf="loading()" class="muted">Loading...</p>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+    <div class="list" *ngIf="!loading()">
+      <article *ngFor="let customer of customers()">
+        <div>
+          <strong>{{ customer.name }}</strong>
+          <p>{{ customer.mobile_number }}</p>
+          <p>{{ customer.address }}</p>
+        </div>
+      </article>
+      <p class="muted" *ngIf="!customers().length">No customers found.</p>
+    </div>
+  </div>
+</section>

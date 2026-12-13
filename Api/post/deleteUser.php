@@ -1,45 +1,48 @@
 <?php
 header("Content-Type: application/json");
-require_once "include/conn.php"; // Include DB connection
+if (!isset($conn)) {
+    require_once "include/conn.php";
+}
 
 $response = array();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['id']) && isset($_POST['deleteStatus'])) {
-        $bus_id = intval($_POST['id']);
+        $userId = intval($_POST['id']);
         $deleteStatus = strtoupper(trim($_POST['deleteStatus']));
 
-        // Check for valid deleteStatus
-        if (!in_array($deleteStatus, ['Y', 'N'])) {
+        if (!in_array($deleteStatus, ['Y', 'N'], true)) {
             $response["success"] = false;
             $response["message"] = "Invalid deleteStatus value. Allowed: 'Y' or 'N'";
         } else {
-            // Check if bus exists
-            $checkStmt = $conn->prepare("SELECT userid FROM usertable WHERE userid = ?");
-            $checkStmt->bind_param("i", $bus_id);
+            $checkStmt = $conn->prepare("SELECT userid, owner_id, role FROM usertable WHERE userid = ?");
+            $checkStmt->bind_param("i", $userId);
             $checkStmt->execute();
-            $checkStmt->store_result();
+            $userRow = $checkStmt->get_result()->fetch_assoc();
+            $checkStmt->close();
 
-            if ($checkStmt->num_rows > 0) {
-                $checkStmt->close();
-
-                // Update deleteStatus
-                $stmt = $conn->prepare("UPDATE usertable SET deleteStatus = ? WHERE userid = ?");
-                $stmt->bind_param("si", $deleteStatus, $bus_id);
-
-                if ($stmt->execute()) {
-                    $response["success"] = true;
-                    $response["message"] = "deleteStatus updated successfully";
-                    $response["userid"] = $bus_id;
-                } else {
-                    $response["success"] = false;
-                    $response["message"] = "Failed to update deleteStatus";
-                }
-
-                $stmt->close();
-            } else {
+            if (!$userRow || $userRow['role'] === 'superadmin') {
                 $response["success"] = false;
-                $response["message"] = "Bus not found with ID: $bus_id";
+                $response["message"] = "User not found";
+            } else {
+                auth_assert_owner_row($userRow);
+                if (auth_user()['role'] !== 'superadmin' && (int)$userRow['userid'] === (int)auth_user()['userid']) {
+                    $response["success"] = false;
+                    $response["message"] = "You cannot delete your own login";
+                } else {
+                    $ownerId = (int)$userRow['owner_id'];
+                    $stmt = $conn->prepare("UPDATE usertable SET deleteStatus = ? WHERE userid = ? AND owner_id = ?");
+                    $stmt->bind_param("sii", $deleteStatus, $userId, $ownerId);
+                    if ($stmt->execute()) {
+                        $response["success"] = true;
+                        $response["message"] = "User updated";
+                        $response["userid"] = $userId;
+                    } else {
+                        $response["success"] = false;
+                        $response["message"] = "Failed to update user";
+                    }
+                    $stmt->close();
+                }
             }
         }
     } else {
@@ -52,5 +55,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 echo json_encode($response);
-$conn->close();
 ?>

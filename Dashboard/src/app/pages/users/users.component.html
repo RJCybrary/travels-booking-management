@@ -29,7 +29,17 @@
           <option value="Other">Other</option>
         </select>
       </label>
-      <p class="hint">Default password is the mobile number (same as mobile app).</p>
+      <p class="hint">The password is the mobile number. Choose what this staff user can open.</p>
+      <div class="checks">
+        <label *ngFor="let feature of featureOptions()">
+          <input
+            type="checkbox"
+            [checked]="selectedFeatures().includes(feature.code)"
+            (change)="toggleFeature(feature.code)"
+          />
+          {{ feature.label }}
+        </label>
+      </div>
       <p class="ok" *ngIf="message()">{{ message() }}</p>
       <p class="error" *ngIf="error()">{{ error() }}</p>
       <button type="submit" [disabled]="saving()">
@@ -44,7 +54,7 @@
         <article *ngFor="let user of users()">
           <div>
             <strong>{{ user.name }}</strong>
-            <p>{{ user.mobile }} · {{ user.email || 'No email' }} · {{ user.gender }}</p>
+            <p>{{ user.mobile }} · {{ user['role'] || user.gender }} · {{ featureText(user) }}</p>
           </div>
           <button type="button" (click)="deleteUser(user)">Delete</button>
         </article>

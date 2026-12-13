@@ -9,6 +9,12 @@ public class SessionManager {
     private static final String KEY_NAME = "name";
     private static final String KEY_MOBILE = "mobile";
     private static final String KEY_USER_TYPE = "user_type";
+    private static final String KEY_TOKEN = "token";
+    private static final String KEY_ROLE = "role";
+    private static final String KEY_FEATURES = "features";
+    private static final String KEY_PLAN = "plan_name";
+    private static final String KEY_SUB_STATUS = "sub_status";
+    private static final String KEY_ENDS = "ends_at";
 
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor editor;
@@ -19,12 +25,18 @@ public class SessionManager {
     }
 
     // Save user data
-    public void saveUserData(String userId, String name, String mobile, String userType) {
+    public void saveUserData(String userId, String name, String mobile, String userType, String token, String role, String features, String planName, String subscriptionStatus, String endsAt) {
         editor.putString(KEY_USER_ID, userId);
         editor.putString(KEY_NAME, name);
         editor.putString(KEY_MOBILE, mobile);
         editor.putString(KEY_USER_TYPE, userType);
-        editor.apply(); // Apply changes
+        editor.putString(KEY_TOKEN, token);
+        editor.putString(KEY_ROLE, role);
+        editor.putString(KEY_FEATURES, features);
+        editor.putString(KEY_PLAN, planName);
+        editor.putString(KEY_SUB_STATUS, subscriptionStatus);
+        editor.putString(KEY_ENDS, endsAt);
+        editor.apply();
     }
 
     // Get user data
@@ -44,9 +56,43 @@ public class SessionManager {
         return sharedPreferences.getString(KEY_USER_TYPE, null);
     }
 
-    // Check if user is logged in
+    public String getToken() {
+        return sharedPreferences.getString(KEY_TOKEN, null);
+    }
+
+    public String getRole() {
+        return sharedPreferences.getString(KEY_ROLE, "staff");
+    }
+
+    public String subscriptionLabel() {
+        String plan = sharedPreferences.getString(KEY_PLAN, "");
+        String status = sharedPreferences.getString(KEY_SUB_STATUS, "");
+        String ends = sharedPreferences.getString(KEY_ENDS, "");
+        if (ends == null || ends.isEmpty()) {
+            return "";
+        }
+        return plan + " · " + status + " until " + ends;
+    }
+
+    public boolean can(String feature) {
+        if ("superadmin".equals(getRole())) {
+            return true;
+        }
+        String features = sharedPreferences.getString(KEY_FEATURES, "");
+        if (features == null || features.isEmpty()) {
+            return false;
+        }
+        for (String part : features.split(",")) {
+            if (feature.equals(part.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isLoggedIn() {
-        return sharedPreferences.contains(KEY_USER_ID);
+        String token = getToken();
+        return token != null && !token.isEmpty() && sharedPreferences.contains(KEY_USER_ID);
     }
 
     // Logout user

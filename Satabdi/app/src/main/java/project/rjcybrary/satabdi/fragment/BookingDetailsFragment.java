@@ -37,7 +37,9 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+import project.rjcybrary.satabdi.api.AuthJsonRequest;
+import project.rjcybrary.satabdi.api.AuthQueue;
+import project.rjcybrary.satabdi.api.AuthStringRequest;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -220,7 +222,7 @@ public class BookingDetailsFragment extends Fragment {
         Log.d(TAG + "_API_URL", "Requesting: " + url);
         myProgressDialog.show();
 
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, jsonObject,
+        JsonObjectRequest jsonObjectRequest = new AuthJsonRequest(Request.Method.POST, url, jsonObject,
                 response -> {
                     try {
                         Log.d(TAG + "_RESPONSE", "API Response: " + response.toString());
@@ -256,16 +258,9 @@ public class BookingDetailsFragment extends Fragment {
                     jj_utils.showErrorDialog(getContext(),"Network Error!",
                             "Failed to connect. Please check your internet.\n\nData Sent:\n" + jsonObject.toString());
                     myProgressDialog.dismiss();
-                }) {
-            @Override
-            public Map<String, String> getHeaders() {
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Content-Type", "application/json");
-                return headers;
-            }
-        };
+                });
 
-        RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+        RequestQueue requestQueue = AuthQueue.queue(requireContext());
         requestQueue.add(jsonObjectRequest);
     }
     private void fetchBookingDetailsById(String bookingId) {
@@ -273,7 +268,7 @@ public class BookingDetailsFragment extends Fragment {
 
         String url = BASE_URL + "?api=getdetailsbyid&booking_id=" + bookingId;
 
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, url,
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.GET, url,
                 response -> {
                     try {
                         JSONObject jsonObject = new JSONObject(response);
@@ -519,7 +514,7 @@ public class BookingDetailsFragment extends Fragment {
     public void updateBookingStatus(String bookingId, String selectedStatus, Context context) {
         String url = BASE_URL + "?api=updateStatus"; // Replace with your actual API URL
         myProgressDialog.show();
-        StringRequest request = new StringRequest(Request.Method.POST, url,
+        StringRequest request = new AuthStringRequest(Request.Method.POST, url,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -558,13 +553,13 @@ public class BookingDetailsFragment extends Fragment {
             }
         };
 
-        RequestQueue queue = Volley.newRequestQueue(context);
+        RequestQueue queue = AuthQueue.queue(context);
         queue.add(request);
     }
     public void deleteBusDetails(String busId, Context context) {
         String url = BASE_URL + "?api=deletebooking"; // Replace with your actual API endpoint
         myProgressDialog.show();
-        StringRequest request = new StringRequest(Request.Method.POST, url,
+        StringRequest request = new AuthStringRequest(Request.Method.POST, url,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -605,7 +600,7 @@ public class BookingDetailsFragment extends Fragment {
             }
         };
 
-        RequestQueue queue = Volley.newRequestQueue(context);
+        RequestQueue queue = AuthQueue.queue(context);
         queue.add(request);
     }
 

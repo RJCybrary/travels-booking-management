@@ -2,7 +2,7 @@
 DirectoryIndex index.html browser/index.html
 
 RewriteEngine On
-RewriteBase /satabdi/admin/
+RewriteBase /travels-booking/admin/
 
 # 1) Serve real files/folders at /admin/ (correct flat deploy)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -10,11 +10,11 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
 # 2) If files were uploaded nested as /admin/browser/, serve them from there
-RewriteCond %{DOCUMENT_ROOT}/satabdi/admin/browser/$1 -f
+RewriteCond %{DOCUMENT_ROOT}/travels-booking/admin/browser/$1 -f
 RewriteRule ^(.*)$ browser/$1 [L]
 
 # 3) Angular SPA fallback (flat layout)
-RewriteCond %{DOCUMENT_ROOT}/satabdi/admin/index.html -f
+RewriteCond %{DOCUMENT_ROOT}/travels-booking/admin/index.html -f
 RewriteRule ^ index.html [L]
 
 # 4) Angular SPA fallback (nested browser layout)

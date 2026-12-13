@@ -26,7 +26,9 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+import project.rjcybrary.satabdi.api.AuthJsonRequest;
+import project.rjcybrary.satabdi.api.AuthQueue;
+import project.rjcybrary.satabdi.api.AuthStringRequest;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
 
@@ -209,7 +211,6 @@ public class NewAppointmentFragment extends Fragment {
                     String selectedPaymentEnum = paymentEnumMap.get(selectedPayment);
 //                    jsonObject.put("selected_running_type", selectedRunningTypeId);
                     jsonObject.put("selected_payment_method", selectedPaymentEnum);
-                    jsonObject.put("booked_by", sessionManager.getUserId());
 
 
                     // Send Data to API
@@ -249,7 +250,6 @@ public class NewAppointmentFragment extends Fragment {
                     jsonObject.put("bus_type", selectedBusType);
                     String selectedPaymentEnum = paymentEnumMap.get(selectedPayment);
                     jsonObject.put("selected_payment_method", selectedPaymentEnum);
-                    jsonObject.put("booked_by", sessionManager.getUserId());
 
 
                     // Send Data to API
@@ -381,7 +381,7 @@ public class NewAppointmentFragment extends Fragment {
 
         String url = BASE_URL + "?api=getdetailsbyid&booking_id=" + bookingNumber;
 
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, url,
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.GET, url,
                 response -> {
                     try {
                         JSONObject jsonObject = new JSONObject(response);
@@ -492,8 +492,8 @@ public class NewAppointmentFragment extends Fragment {
     private void fetchRunningTypeData() {
         String url = BASE_URL + "?api=getrunningtype";
 
-        RequestQueue requestQueue = Volley.newRequestQueue(getContext());
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.GET, url, null,
+        RequestQueue requestQueue = AuthQueue.queue(getContext());
+        JsonObjectRequest jsonObjectRequest = new AuthJsonRequest(Request.Method.GET, url, null,
                 response -> {
                     try {
                         JSONObject responseObject = response.getJSONObject("Response");
@@ -561,8 +561,8 @@ public class NewAppointmentFragment extends Fragment {
             busTypeMap = new HashMap<>();
         }
 
-        RequestQueue requestQueue = Volley.newRequestQueue(getContext());
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.GET, url, null,
+        RequestQueue requestQueue = AuthQueue.queue(getContext());
+        JsonObjectRequest jsonObjectRequest = new AuthJsonRequest(Request.Method.GET, url, null,
                 response -> {
                     try {
                         JSONObject responseObject = response.getJSONObject("Response");
@@ -721,7 +721,7 @@ public class NewAppointmentFragment extends Fragment {
         Log.d(TAG + "_API_URL", "Requesting: " + url);
         myProgressDialog.show();
 
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, jsonObject,
+        JsonObjectRequest jsonObjectRequest = new AuthJsonRequest(Request.Method.POST, url, jsonObject,
                 response -> {
                     try {
                         Log.d(TAG + "_RESPONSE", "API Response: " + response.toString());
@@ -765,18 +765,11 @@ public class NewAppointmentFragment extends Fragment {
                     }
                     Log.e(TAG + "_ERROR_VOLLEY", "Volley Error: " + error.toString());
 
-                    showErrorDialog("Network Error!", "Failed to connect. Please check your internet.");
+                    showErrorDialog("Could not save booking", jj_utils.serverMessage(error, "Failed to connect. Please check your internet."));
                     myProgressDialog.dismiss();
-                }) {
-            @Override
-            public Map<String, String> getHeaders() {
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Content-Type", "application/json");
-                return headers;
-            }
-        };
+                });
 
-        RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+        RequestQueue requestQueue = AuthQueue.queue(requireContext());
         requestQueue.add(jsonObjectRequest);
     }
 
@@ -785,7 +778,7 @@ public class NewAppointmentFragment extends Fragment {
         Log.d(TAG + "_API_URL", "Requesting: " + url);
         myProgressDialog.show();
 
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, jsonObject,
+        JsonObjectRequest jsonObjectRequest = new AuthJsonRequest(Request.Method.POST, url, jsonObject,
                 response -> {
                     try {
                         Log.d(TAG + "_RESPONSE", "API Response: " + response.toString());
@@ -826,18 +819,11 @@ public class NewAppointmentFragment extends Fragment {
                     }
                     Log.e(TAG + "_ERROR_VOLLEY", "Volley Error: " + error.toString());
 
-                    showErrorDialog("Network Error!", "Failed to connect. Please check your internet.");
+                    showErrorDialog("Could not save booking", jj_utils.serverMessage(error, "Failed to connect. Please check your internet."));
                     myProgressDialog.dismiss();
-                }) {
-            @Override
-            public Map<String, String> getHeaders() {
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Content-Type", "application/json");
-                return headers;
-            }
-        };
+                });
 
-        RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+        RequestQueue requestQueue = AuthQueue.queue(requireContext());
         requestQueue.add(jsonObjectRequest);
     }
 

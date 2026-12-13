@@ -1,36 +1,49 @@
 <?php
-include 'include/conn.php';
+if (!isset($conn)) {
+    include 'include/conn.php';
+}
 
-$status = isset($_POST['status']) ? trim($_POST['status']) : '';
-
-// Exclude these mobile numbers
-$excludedMobiles = ["8839810283", "8719952417"];
-
-// Debugging: Log received status
-error_log("User Status received: " . $status);
-
-// SQL query with NOT IN clause for mobile exclusion
-$query = "SELECT * FROM `usertable` 
-          WHERE activestatus = 'Y' 
-            AND deletestatus = 'N' 
-            AND mobile NOT IN (?, ?) 
-          ORDER BY userid ASC";
+$ownerId = auth_read_owner_id();
+$query = "SELECT u.userid, u.name, u.mobile, u.email, u.gender, u.stafftype_id, u.activestatus, u.deletestatus, u.cretatedby, u.createdtime, u.owner_id, u.role, o.name AS owner_name
+          FROM usertable u
+          LEFT JOIN owners o ON o.id = u.owner_id
+          WHERE u.activestatus = 'Y'
+            AND u.deletestatus = 'N'
+            AND u.role <> 'superadmin'";
+$types = '';
+$params = [];
+if ($ownerId !== null) {
+    $query .= " AND u.owner_id = ?";
+    $types .= 'i';
+    $params[] = $ownerId;
+}
+$query .= " ORDER BY u.userid ASC";
 
 $stmt = $conn->prepare($query);
-
-// Bind excluded mobiles
-$stmt->bind_param("ss", $excludedMobiles[0], $excludedMobiles[1]);
-
+if ($types !== '') {
+    $stmt->bind_param($types, ...$params);
+}
 $stmt->execute();
 $result = $stmt->get_result();
 
 $users = [];
-
 while ($row = $result->fetch_assoc()) {
+    $featureStmt = $conn->prepare("SELECT feature_code FROM user_features WHERE userid = ?");
+    $uid = (int)$row['userid'];
+    $featureStmt->bind_param("i", $uid);
+    $featureStmt->execute();
+    $features = [];
+    $featureResult = $featureStmt->get_result();
+    while ($feature = $featureResult->fetch_assoc()) {
+        $features[] = $feature['feature_code'];
+    }
+    $featureStmt->close();
+    if ($row['role'] === 'owner') {
+        $features = auth_all_features();
+    }
+    $row['features'] = $features;
     $users[] = $row;
 }
-
-$response = [];
 
 if (count($users) > 0) {
     $response = [
@@ -47,7 +60,5 @@ if (count($users) > 0) {
 
 header('Content-Type: application/json');
 echo json_encode(["Response" => $response]);
-
 $stmt->close();
-$conn->close();
 ?>

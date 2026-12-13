@@ -1,0 +1,74 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>Plans</h2>
+      <p>Techwithus sets the price, length, limits, and features for each agency plan. A limit of 0 means unlimited.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()">
+      <h3>{{ editingId() ? 'Edit plan' : 'Add plan' }}</h3>
+      <label>
+        <span>Name</span>
+        <input type="text" formControlName="name" />
+      </label>
+      <label>
+        <span>Days</span>
+        <input type="number" formControlName="duration_days" min="1" />
+      </label>
+      <label>
+        <span>Price</span>
+        <input type="number" formControlName="price" min="0" />
+      </label>
+      <label>
+        <span>Max buses</span>
+        <input type="number" formControlName="max_buses" min="0" />
+      </label>
+      <label>
+        <span>Max staff</span>
+        <input type="number" formControlName="max_staff" min="0" />
+      </label>
+      <label>
+        <span>Max bookings per month</span>
+        <input type="number" formControlName="max_bookings_month" min="0" />
+      </label>
+      <div class="checks">
+        <label *ngFor="let feature of featureOptions">
+          <input
+            type="checkbox"
+            [checked]="selectedFeatures().includes(feature.code)"
+            (change)="toggleFeature(feature.code)"
+          />
+          {{ feature.label }}
+        </label>
+      </div>
+      <p class="ok" *ngIf="message()">{{ message() }}</p>
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save plan' }}</button>
+      <button type="button" (click)="resetForm()">Clear</button>
+    </form>
+
+    <div class="panel">
+      <h3>All plans</h3>
+      <p *ngIf="loading()" class="muted">Loading...</p>
+      <div class="list" *ngIf="!loading()">
+        <article *ngFor="let plan of plans()">
+          <div>
+            <strong>{{ plan.name }}</strong>
+            <p>{{ plan.duration_days }} days · ₹{{ plan.price }} · {{ plan.activestatus === 'Y' ? 'Active' : 'Hidden' }}</p>
+            <p>
+              Buses {{ plan.max_buses }} · Staff {{ plan.max_staff }} · Bookings/month {{ plan.max_bookings_month }}
+            </p>
+            <p>{{ plan.features.join(', ') }}</p>
+          </div>
+          <button type="button" (click)="edit(plan)">Edit</button>
+          <button type="button" (click)="toggle(plan)">
+            {{ plan.activestatus === 'Y' ? 'Hide' : 'Show' }}
+          </button>
+        </article>
+        <p class="muted" *ngIf="!plans().length">No plans yet.</p>
+      </div>
+    </div>
+  </div>
+</section>

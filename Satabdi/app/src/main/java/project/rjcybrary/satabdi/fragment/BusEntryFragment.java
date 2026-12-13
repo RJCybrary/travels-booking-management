@@ -31,7 +31,9 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
+import project.rjcybrary.satabdi.api.AuthJsonRequest;
+import project.rjcybrary.satabdi.api.AuthQueue;
+import project.rjcybrary.satabdi.api.AuthStringRequest;
 import com.google.gson.Gson;
 
 import org.json.JSONArray;
@@ -49,6 +51,7 @@ import project.rjcybrary.satabdi.R;
 import project.rjcybrary.satabdi.adapter.BusListAdapter;
 import project.rjcybrary.satabdi.api.MyApplication;
 import project.rjcybrary.satabdi.api.SessionManager;
+import project.rjcybrary.satabdi.master.jj_utils;
 import project.rjcybrary.satabdi.model.BusList;
 import project.rjcybrary.satabdi.progressbar.MyProgressbar;
 
@@ -131,7 +134,6 @@ public class BusEntryFragment extends Fragment implements BusListAdapter.OnButto
                     // Get Spinner Selected Values
                     String selectedBusType = spinnerBusType.getSelectedItem().toString();
                     jsonObject.put("bus_type", selectedBusType);
-                    jsonObject.put("added_by", sessionManager.getUserId());
 
 
                     // Send Data to API
@@ -154,7 +156,7 @@ public class BusEntryFragment extends Fragment implements BusListAdapter.OnButto
         Log.d(TAG + "_API_URL", "Requesting: " + url);
         myProgressDialog.show();
 
-        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(Request.Method.POST, url, jsonObject,
+        JsonObjectRequest jsonObjectRequest = new AuthJsonRequest(Request.Method.POST, url, jsonObject,
                 response -> {
                     try {
                         Log.d(TAG + "_RESPONSE", "API Response: " + response.toString());
@@ -193,25 +195,18 @@ public class BusEntryFragment extends Fragment implements BusListAdapter.OnButto
                     }
                     Log.e(TAG + "_ERROR_VOLLEY", "Volley Error: " + error.toString());
 
-                    showErrorDialog("Network Error!", "Failed to connect. Please check your internet.");
+                    showErrorDialog("Could not add bus", jj_utils.serverMessage(error, "Failed to connect. Please check your internet."));
                     myProgressDialog.dismiss();
-                }) {
-            @Override
-            public Map<String, String> getHeaders() {
-                Map<String, String> headers = new HashMap<>();
-                headers.put("Content-Type", "application/json");
-                return headers;
-            }
-        };
+                });
 
-        RequestQueue requestQueue = Volley.newRequestQueue(requireContext());
+        RequestQueue requestQueue = AuthQueue.queue(requireContext());
         requestQueue.add(jsonObjectRequest);
     }
 
 
     private void fetchBusList() {
         myProgressDialog.show();
-        StringRequest stringRequest = new StringRequest(Request.Method.POST, BASE_URL + "?api=getbuslist",
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.POST, BASE_URL + "?api=getbuslist",
                 response -> {
                     if (response != null) {
                         try {
@@ -332,7 +327,7 @@ public class BusEntryFragment extends Fragment implements BusListAdapter.OnButto
         String url = BASE_URL + "?api=deletebus"; // Replace with your actual API endpoint
         myProgressDialog.show();
 
-        StringRequest request = new StringRequest(Request.Method.POST, url,
+        StringRequest request = new AuthStringRequest(Request.Method.POST, url,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
@@ -373,7 +368,7 @@ public class BusEntryFragment extends Fragment implements BusListAdapter.OnButto
             }
         };
 
-        RequestQueue queue = Volley.newRequestQueue(context);
+        RequestQueue queue = AuthQueue.queue(context);
         queue.add(request);
     }
 

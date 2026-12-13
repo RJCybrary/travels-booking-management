@@ -7,7 +7,6 @@ import android.text.TextUtils;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.ImageLoader;
-import com.android.volley.toolbox.Volley;
 
 public class MyApplication {
 
@@ -27,6 +26,7 @@ public class MyApplication {
 //    }
     private MyApplication(Context context) {
         mCtx = context;
+        AppState.init(context);
         mRequestQueue = getRequestQueue();
     }
 
@@ -39,7 +39,7 @@ public class MyApplication {
 
     public RequestQueue getRequestQueue() {
         if (mRequestQueue == null) {
-            mRequestQueue = Volley.newRequestQueue(mCtx.getApplicationContext());
+            mRequestQueue = AuthQueue.queue(mCtx);
         }
         return mRequestQueue;
     }

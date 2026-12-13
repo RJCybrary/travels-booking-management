@@ -1,7 +1,7 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap, map } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { LoginResponse, UserSession } from '../models/api.models';
 
@@ -10,9 +10,10 @@ const SESSION_KEY = 'UserSession';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly sessionSignal = signal<UserSession | null>(this.readSession());
+  readonly viewOwnerId = signal(localStorage.getItem('viewOwnerId') || '');
 
   readonly user = this.sessionSignal.asReadonly();
-  readonly isLoggedIn = computed(() => !!this.sessionSignal()?.user_id);
+  readonly isLoggedIn = computed(() => !!this.sessionSignal()?.user_id && !!this.sessionSignal()?.token);
 
   constructor(
     private readonly http: HttpClient,
@@ -43,13 +44,55 @@ export class AuthService {
   }
 
   logout(): void {
+    const token = this.token();
+    if (token) {
+      const headers = new HttpHeaders({
+        Authorization: `Bearer ${token}`,
+        'X-Auth-Token': token
+      });
+      this.http
+        .post(`${environment.apiBaseUrl}?api=logout`, '', { headers })
+        .subscribe({ error: () => undefined });
+    }
     localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem('viewOwnerId');
+    this.viewOwnerId.set('');
     this.sessionSignal.set(null);
     this.router.navigate(['/login']);
   }
 
   getUserId(): string {
     return this.sessionSignal()?.user_id ?? '';
+  }
+
+  token(): string {
+    return this.sessionSignal()?.token ?? '';
+  }
+
+  isSuperAdmin(): boolean {
+    return this.sessionSignal()?.role === 'superadmin';
+  }
+
+  can(feature: string): boolean {
+    const user = this.sessionSignal();
+    if (!user) return false;
+    if (user.role === 'superadmin' || user.role === 'owner') return true;
+    return (user.features ?? []).includes(feature);
+  }
+
+  setViewOwner(id: string): void {
+    this.viewOwnerId.set(id);
+    localStorage.setItem('viewOwnerId', id);
+  }
+
+  landingPath(): string {
+    if (this.isSuperAdmin()) return '/app/owners';
+    if (this.can('bookings')) return '/app/home';
+    if (this.can('buses')) return '/app/buses';
+    if (this.can('customers')) return '/app/customers';
+    if (this.can('users')) return '/app/users';
+    if (this.can('schedule')) return '/app/monthly';
+    return '/login';
   }
 
   private setSession(user: UserSession): void {
@@ -62,7 +105,7 @@ export class AuthService {
       const raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw) as UserSession;
-      return parsed?.user_id ? parsed : null;
+      return parsed?.user_id && parsed?.token ? parsed : null;
     } catch {
       return null;
     }

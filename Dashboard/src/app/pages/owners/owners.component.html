@@ -1,0 +1,152 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>Owners</h2>
+      <p>Create owners and review each business. Staff of one owner cannot see another.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <form class="panel form" [formGroup]="form" (ngSubmit)="submit()">
+      <h3>Add owner</h3>
+      <label>
+        <span>Business name</span>
+        <input type="text" formControlName="name" />
+      </label>
+      <label>
+        <span>City</span>
+        <input type="text" formControlName="city" />
+      </label>
+      <label>
+        <span>Business mobile</span>
+        <input type="tel" formControlName="mobile" />
+      </label>
+      <label>
+        <span>Owner login name</span>
+        <input type="text" formControlName="owner_name" />
+      </label>
+      <label>
+        <span>Owner login mobile</span>
+        <input type="tel" formControlName="owner_mobile" maxlength="10" />
+      </label>
+      <label>
+        <span>Email</span>
+        <input type="email" formControlName="email" />
+      </label>
+      <label>
+        <span>Password</span>
+        <input type="password" formControlName="password" />
+      </label>
+      <label>
+        <span>Plan</span>
+        <select formControlName="plan_id">
+          <option value="">Select plan</option>
+          <option *ngFor="let plan of plans()" [value]="plan.id">{{ plan.name }} · {{ plan.duration_days }} days</option>
+        </select>
+      </label>
+      <label>
+        <span>Start date</span>
+        <input type="date" formControlName="starts_at" />
+      </label>
+      <label>
+        <span>End date</span>
+        <input type="date" formControlName="ends_at" />
+      </label>
+      <label>
+        <span>Amount</span>
+        <input type="number" formControlName="amount" min="0" />
+      </label>
+      <label>
+        <span>Status</span>
+        <select formControlName="status">
+          <option value="active">Active</option>
+          <option value="trial">Trial</option>
+        </select>
+      </label>
+      <p class="ok" *ngIf="message()">{{ message() }}</p>
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Create owner' }}</button>
+    </form>
+
+    <div class="panel">
+      <h3>All owners</h3>
+      <p *ngIf="loading()" class="muted">Loading...</p>
+      <div class="list" *ngIf="!loading()">
+        <article *ngFor="let owner of owners()">
+          <div>
+            <strong>{{ owner.name }}</strong>
+            <p>{{ owner.city || 'No city' }} · {{ owner.mobile || 'No mobile' }}</p>
+            <p>
+              Bookings {{ owner.bookings }} · Buses {{ owner.buses }} · Customers {{ owner.customers }} ·
+              Users {{ owner.users }}
+            </p>
+            <p>Collected ₹{{ owner.collected }} · Pending ₹{{ owner.pending }}</p>
+            <p *ngIf="owner.subscription as sub">{{ sub.plan_name }} · {{ sub.status }} · until {{ sub.ends_at }}</p>
+            <p *ngIf="!owner.subscription">No subscription</p>
+          </div>
+          <button type="button" (click)="startRenew(owner)">Renew</button>
+          <button type="button" (click)="startPayment(owner)">Payment</button>
+          <button type="button" (click)="toggle(owner)">
+            {{ owner.activestatus === 'Y' ? 'Deactivate' : 'Activate' }}
+          </button>
+        </article>
+        <form class="form" *ngIf="renewOwnerId()" [formGroup]="renewForm" (ngSubmit)="saveRenew()">
+          <h3>Renew subscription</h3>
+          <label>
+            <span>Plan</span>
+            <select formControlName="plan_id">
+              <option value="">Select plan</option>
+              <option *ngFor="let plan of plans()" [value]="plan.id">{{ plan.name }}</option>
+            </select>
+          </label>
+          <label>
+            <span>Start</span>
+            <input type="date" formControlName="starts_at" />
+          </label>
+          <label>
+            <span>End</span>
+            <input type="date" formControlName="ends_at" />
+          </label>
+          <label>
+            <span>Amount</span>
+            <input type="number" formControlName="amount" min="0" />
+          </label>
+          <label>
+            <span>Status</span>
+            <select formControlName="status">
+              <option value="active">Active</option>
+              <option value="trial">Trial</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </label>
+          <button type="submit">Save subscription</button>
+        </form>
+        <form class="form" *ngIf="payOwnerId()" [formGroup]="payForm" (ngSubmit)="savePayment()">
+          <h3>Record subscription payment</h3>
+          <label>
+            <span>Amount</span>
+            <input type="number" formControlName="amount" min="1" />
+          </label>
+          <label>
+            <span>Method</span>
+            <select formControlName="payment_method">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank">Bank</option>
+            </select>
+          </label>
+          <label>
+            <span>Date</span>
+            <input type="date" formControlName="payment_date" />
+          </label>
+          <label>
+            <span>Reference</span>
+            <input type="text" formControlName="reference_no" />
+          </label>
+          <button type="submit">Save payment</button>
+        </form>
+        <p class="muted" *ngIf="!owners().length">No owners yet.</p>
+      </div>
+    </div>
+  </div>
+</section>

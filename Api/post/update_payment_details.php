@@ -34,20 +34,8 @@ $booking_id = trim($data['booking_id']);
 $advance_amount = floatval($data['advance_amount']);
 $payment_method = trim($data['payment_method']);
 
-// Get booking row ID
-$bookingQuery = "SELECT id FROM bookingtable WHERE booking_id = ?";
-$bookingStmt = mysqli_prepare($conn, $bookingQuery);
-mysqli_stmt_bind_param($bookingStmt, "s", $booking_id);
-mysqli_stmt_execute($bookingStmt);
-mysqli_stmt_bind_result($bookingStmt, $booking_row_id);
-mysqli_stmt_fetch($bookingStmt);
-mysqli_stmt_close($bookingStmt);
-
-// If booking not found
-if (!$booking_row_id) {
-    echo json_encode(["Message" => "Booking ID not found", "Success" => 0]);
-    exit;
-}
+$booking = auth_fetch_booking($conn, $booking_id, true);
+$booking_row_id = (int)$booking['id'];
 
 // Always insert a new payment record
 $query = "INSERT INTO paymentdetailtable (booking_id, payment_received, payment_method, payment_date) VALUES (?, ?, ?, NOW())";

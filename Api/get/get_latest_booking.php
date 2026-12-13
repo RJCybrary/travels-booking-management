@@ -57,12 +57,15 @@ $query = "
         b.deletestatus, 
         b.active_status, 
         r.type AS runningtype,
-        bus.bus_number AS BusNumber
+        bus.bus_number AS BusNumber,
+        o.name AS OwnerName
     FROM bookingtable b
     JOIN customertable c ON b.customer_id = c.id
     JOIN runningtypetable r ON r.id = b.running_type 
     LEFT JOIN busdetailstable bus 
         ON bus.bus_number = SUBSTRING_INDEX(b.bus_type, ' ', 1)
+       AND bus.owner_id = b.owner_id
+    LEFT JOIN owners o ON o.id = b.owner_id
     WHERE b.active_status = 'Y'
       AND b.deletestatus = 'N' 
 ";
@@ -76,6 +79,13 @@ if ($status === 'Other') {
     $query .= " AND STR_TO_DATE(b.from_date, '%Y-%m-%d') >= CURDATE() AND b.status = ? ";
     $params[] = $status;
     $types .= 's';
+}
+
+$ownerId = auth_read_owner_id();
+if ($ownerId !== null) {
+    $query .= " AND b.owner_id = ? ";
+    $params[] = $ownerId;
+    $types .= 'i';
 }
 
 // Add ordering

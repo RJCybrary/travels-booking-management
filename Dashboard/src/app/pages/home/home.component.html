@@ -7,6 +7,25 @@
     <a routerLink="/app/bookings/new" class="primary-btn">Add New Booking</a>
   </div>
 
+  <div class="summary-row" *ngIf="totals() as board">
+    <article>
+      <span>Active agencies</span>
+      <strong>{{ board.active }}</strong>
+    </article>
+    <article>
+      <span>Expiring in 7 days</span>
+      <strong>{{ board.expiring }}</strong>
+    </article>
+    <article>
+      <span>Expired</span>
+      <strong>{{ board.expired }}</strong>
+    </article>
+    <article>
+      <span>Collected this month</span>
+      <strong>₹{{ board.collected_month }}</strong>
+    </article>
+  </div>
+
   <div class="summary-row">
     <article>
       <span>Showing</span>
@@ -58,6 +77,7 @@
         <p class="meta">
           Bus: {{ booking.BusNumber || booking.bus_type }} · ₹{{ booking.asking_amount }} ·
           {{ booking.total_running_distance }} km
+          <span *ngIf="booking.OwnerName"> · {{ booking.OwnerName }}</span>
         </p>
       </div>
 

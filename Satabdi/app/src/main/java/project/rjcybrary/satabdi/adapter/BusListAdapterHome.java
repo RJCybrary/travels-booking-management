@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 import project.rjcybrary.satabdi.R;
+import project.rjcybrary.satabdi.api.AuthStringRequest;
 import project.rjcybrary.satabdi.api.MyApplication;
 import project.rjcybrary.satabdi.model.BusList;
 import project.rjcybrary.satabdi.model.LatestBooking;
@@ -101,7 +102,7 @@ public class BusListAdapterHome extends RecyclerView.Adapter<BusListAdapterHome.
         }
     }
     private void fetchLatestBookings(ViewHolder holder, String status,String busnumber) {
-        StringRequest stringRequest = new StringRequest(Request.Method.POST, BASE_URL + "?api=latestbookingnew&status="+status+"&bus_number="+busnumber,
+        StringRequest stringRequest = new AuthStringRequest(Request.Method.POST, BASE_URL + "?api=latestbookingnew&status="+status+"&bus_number="+busnumber,
                 response -> {
                     if (response != null) {
                         try {

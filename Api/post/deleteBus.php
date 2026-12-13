@@ -15,17 +15,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $response["message"] = "Invalid deleteStatus value. Allowed: 'Y' or 'N'";
         } else {
             // Check if bus exists
-            $checkStmt = $conn->prepare("SELECT id FROM busdetailstable WHERE id = ?");
+            $checkStmt = $conn->prepare("SELECT id, owner_id FROM busdetailstable WHERE id = ?");
             $checkStmt->bind_param("i", $bus_id);
             $checkStmt->execute();
-            $checkStmt->store_result();
+            $busRow = $checkStmt->get_result()->fetch_assoc();
+            $checkStmt->close();
 
-            if ($checkStmt->num_rows > 0) {
-                $checkStmt->close();
-
-                // Update deleteStatus
-                $stmt = $conn->prepare("UPDATE busdetailstable SET deleteStatus = ? WHERE id = ?");
-                $stmt->bind_param("si", $deleteStatus, $bus_id);
+            if ($busRow) {
+                auth_assert_owner_row($busRow);
+                $ownerId = (int)$busRow['owner_id'];
+                $stmt = $conn->prepare("UPDATE busdetailstable SET deleteStatus = ? WHERE id = ? AND owner_id = ?");
+                $stmt->bind_param("sii", $deleteStatus, $bus_id, $ownerId);
 
                 if ($stmt->execute()) {
                     $response["success"] = true;
