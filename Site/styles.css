@@ -15,6 +15,7 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
+  overflow-x: clip;
   font-family: Figtree, "Segoe UI", sans-serif;
   background:
     radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.16), transparent 28%),
@@ -77,6 +78,7 @@ img { max-width: 100%; display: block; }
   padding: 0.45rem 0.8rem;
   border-radius: 999px;
   font-size: 0.95rem;
+  white-space: nowrap;
 }
 
 .nav a:hover { color: #fff; background: rgba(56, 189, 248, 0.2); }
@@ -136,9 +138,19 @@ h1 { font-size: clamp(2.2rem, 5vw, 4rem); max-width: 14ch; }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 2rem;
   align-items: center;
+}
+
+.hero-grid > *,
+.cards > *,
+.plans > *,
+.poster-grid > *,
+.connect-ways > *,
+.feature-map > *,
+.contact-grid > * {
+  min-width: 0;
 }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.3rem; }
@@ -196,7 +208,7 @@ h1 { font-size: clamp(2.2rem, 5vw, 4rem); max-width: 14ch; }
 
 .main-pane { padding: 1rem; }
 
-.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 
 .stat {
   background: #111a30;
@@ -220,7 +232,7 @@ h1 { font-size: clamp(2.2rem, 5vw, 4rem); max-width: 14ch; }
   font-size: 0.88rem;
 }
 
-section { padding: 2.4rem 0; }
+section { padding: 2.4rem 0; scroll-margin-top: 5.5rem; }
 
 h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
 
@@ -583,6 +595,8 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
 .pin {
   width: 48px;
   height: 48px;
+  max-width: 48px;
+  max-height: 48px;
   margin: 0 auto 0.7rem;
   display: grid;
   place-items: center;
@@ -604,9 +618,13 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
   font-size: 0;
 }
 
-.icon-stops .pin svg {
+.icon-stops .pin svg,
+.way-icon svg {
   width: 22px;
   height: 22px;
+  max-width: 22px;
+  max-height: 22px;
+  min-width: 0;
 }
 
 .icon-stops .pin em {
@@ -627,6 +645,9 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
 .way-icon {
   width: 46px;
   height: 46px;
+  max-width: 46px;
+  max-height: 46px;
+  overflow: hidden;
   margin-bottom: 0.7rem;
   display: grid;
   place-items: center;
@@ -637,7 +658,7 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
   animation: float 2.6s ease-in-out infinite;
 }
 
-.way-icon svg { width: 24px; height: 24px; }
+.way-icon svg { width: 22px; height: 22px; }
 
 .connect-ways .card:nth-child(2) .way-icon { animation-delay: 0.3s; }
 .connect-ways .card:nth-child(3) .way-icon { animation-delay: 0.6s; }
@@ -672,14 +693,18 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1040px) {
   .menu-toggle {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
     background: transparent;
     color: #fff;
     border: 1px solid var(--line);
     border-radius: 999px;
-    padding: 0.4rem 0.75rem;
+    padding: 0.4rem 0.85rem;
   }
 
   .nav {
@@ -687,10 +712,11 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
     position: absolute;
     left: 4%;
     right: 4%;
-    top: 72px;
+    top: 76px;
+    z-index: 30;
     flex-direction: column;
     align-items: stretch;
-    padding: 0.6rem;
+    padding: 0.45rem;
     background: #0b1224;
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -698,9 +724,13 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
 
   .nav.open { display: flex; }
 
-  .hero-grid, .cards, .plans, .steps, .contact-grid, .connect-ways, .poster-grid, .feature-map, .journey-stops, .screen { grid-template-columns: 1fr; }
+  .nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
 
-  .map-rail { display: none; }
+  .connect-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .journey-line {
     top: 0;
@@ -714,11 +744,23 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 0.6rem; }
 
   .journey-bus { display: none; }
 
+  .journey-stops { grid-template-columns: 1fr; }
+
   .journey-stops li {
     text-align: left;
     padding-left: 3.2rem;
   }
 
   .pin { margin: 0 0 0.55rem -3.2rem; }
+}
+
+@media (max-width: 900px) {
+  .hero-grid, .cards, .plans, .steps, .contact-grid, .poster-grid, .feature-map, .screen { grid-template-columns: minmax(0, 1fr); }
+
+  .map-rail { display: none; }
   .side { display: none; }
+}
+
+@media (max-width: 700px) {
+  .connect-ways { grid-template-columns: minmax(0, 1fr); }
 }

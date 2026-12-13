@@ -9,7 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261213b">
+  <style>
+    .pin, .way-icon { width: 48px; height: 48px; max-width: 48px; max-height: 48px; }
+    .way-icon { width: 46px; height: 46px; max-width: 46px; max-height: 46px; }
+    .pin svg, .way-icon svg { width: 22px; height: 22px; max-width: 22px; max-height: 22px; }
+    .journey-bus { width: 64px; height: 32px; max-width: 64px; max-height: 32px; }
+    .journey-stops { list-style: none; }
+    @media (max-width: 900px) { .journey-bus { display: none; } }
+  </style>
 </head>
 <body>
   <header class="header">
@@ -78,7 +86,7 @@
       </div>
       <div class="road" aria-hidden="true">
         <div class="skyline"></div>
-        <svg class="vehicle bus" viewBox="0 0 230 96">
+        <svg class="vehicle bus" viewBox="0 0 230 96" width="210" height="88">
           <rect x="20" y="24" width="176" height="48" rx="16" fill="#f8fbff"/>
           <path d="M36 24h28c0 0 6 10 6 24s-6 24-6 24H36c-10 0-16-10-16-24s6-24 16-24z" fill="#dbeafe"/>
           <rect x="52" y="32" width="34" height="22" rx="4" fill="#7dd3fc"/>
@@ -90,14 +98,14 @@
           <g class="wheel"><circle cx="68" cy="74" r="13" fill="#0b1224"/><circle cx="68" cy="74" r="5" fill="#cbd5e1"/></g>
           <g class="wheel"><circle cx="168" cy="74" r="13" fill="#0b1224"/><circle cx="168" cy="74" r="5" fill="#cbd5e1"/></g>
         </svg>
-        <svg class="vehicle car car-a" viewBox="0 0 130 64">
+        <svg class="vehicle car car-a" viewBox="0 0 130 64" width="118" height="58">
           <path d="M16 40 L34 22 H86 L108 40 H118 V52 H12 V40 Z" fill="#818cf8"/>
           <rect x="40" y="26" width="22" height="12" rx="2" fill="#e0f2fe"/>
           <rect x="66" y="26" width="18" height="12" rx="2" fill="#e0f2fe"/>
           <g class="wheel"><circle cx="40" cy="52" r="8" fill="#0b1224"/><circle cx="40" cy="52" r="3" fill="#cbd5e1"/></g>
           <g class="wheel"><circle cx="96" cy="52" r="8" fill="#0b1224"/><circle cx="96" cy="52" r="3" fill="#cbd5e1"/></g>
         </svg>
-        <svg class="vehicle car car-b" viewBox="0 0 130 64">
+        <svg class="vehicle car car-b" viewBox="0 0 130 64" width="100" height="49">
           <path d="M14 42 L30 24 H78 L104 42 H116 V54 H10 V42 Z" fill="#38bdf8"/>
           <rect x="36" y="28" width="20" height="12" rx="2" fill="#f8fbff"/>
           <rect x="60" y="28" width="16" height="12" rx="2" fill="#f8fbff"/>
@@ -208,7 +216,7 @@
         <h2>From the first enquiry to the finished trip.</h2>
         <div class="journey">
           <div class="journey-line" aria-hidden="true">
-            <svg class="journey-bus" viewBox="0 0 64 32">
+            <svg class="journey-bus" viewBox="0 0 64 32" width="64" height="32">
               <rect x="4" y="6" width="48" height="16" rx="5" fill="#f8fbff"/>
               <rect x="8" y="9" width="10" height="7" rx="1.5" fill="#7dd3fc"/>
               <rect x="20" y="9" width="8" height="6" rx="1" fill="#bae6fd"/>
@@ -235,7 +243,7 @@
         <p class="lead">There is no online payment on this page. You talk to us, we set up the agency, and then you sign in.</p>
         <div class="journey">
           <div class="journey-line" aria-hidden="true">
-            <svg class="journey-bus" viewBox="0 0 64 32">
+            <svg class="journey-bus" viewBox="0 0 64 32" width="64" height="32">
               <rect x="4" y="6" width="48" height="16" rx="5" fill="#f8fbff"/>
               <rect x="8" y="9" width="10" height="7" rx="1.5" fill="#7dd3fc"/>
               <rect x="20" y="9" width="8" height="6" rx="1" fill="#bae6fd"/>
@@ -246,27 +254,27 @@
           </div>
           <ol class="journey-stops icon-stops">
             <li>
-              <span class="pin"><em>01</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+              <span class="pin"><em>01</em><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
               <h3>Message us</h3>
               <p>WhatsApp or call 8839810283. Tell us the agency name, city, and about how many buses you run.</p>
             </li>
             <li>
-              <span class="pin"><em>02</em><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+              <span class="pin"><em>02</em><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8M12 17v4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
               <h3>Live walkthrough</h3>
               <p>We show the web portal and the Android app. This demo call is separate from the software price.</p>
             </li>
             <li>
-              <span class="pin"><em>03</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 8h6M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+              <span class="pin"><em>03</em><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4h10v16H7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 8h6M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
               <h3>Pick a plan</h3>
               <p>Choose Basic, Growth, or Business Lifetime. Hosting for the first year is included.</p>
             </li>
             <li>
-              <span class="pin"><em>04</em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 14h8l-2-2M18 14l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              <span class="pin"><em>04</em><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="14" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 14h8l-2-2M18 14l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
               <h3>We create the login</h3>
               <p>Tech With Us adds your agency and the owner account. Your records stay separate from every other agency.</p>
             </li>
             <li>
-              <span class="pin"><em>05</em><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 19c1-3 2.8-4.5 6-4.5S17 16 18 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              <span class="pin"><em>05</em><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 19c1-3 2.8-4.5 6-4.5S17 16 18 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
               <h3>You sign in</h3>
               <p>Open the admin portal, then use the same mobile and password in the Android app. Staff get their own logins after that.</p>
             </li>
@@ -274,25 +282,25 @@
         </div>
         <div class="connect-ways">
           <a class="card" href="https://wa.me/918839810283?text=I%20want%20TWU%20TravelDesk%20for%20my%20travel%20agency">
-            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
             <span class="badge">Fastest</span>
             <h3>WhatsApp</h3>
             <p>8839810283. Send your agency name and city. We reply from the Tech With Us number.</p>
           </a>
           <a class="card" href="tel:+918839810283">
-            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h3l1 4-2 1a12 12 0 0 0 5 5l1-2 4 1v3a2 2 0 0 1-2 2A15 15 0 0 1 6 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 4h3l1 4-2 1a12 12 0 0 0 5 5l1-2 4 1v3a2 2 0 0 1-2 2A15 15 0 0 1 6 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
             <span class="badge">Call</span>
             <h3>Phone</h3>
             <p>+91 88398 10283. Ask for a TravelDesk walkthrough.</p>
           </a>
           <a class="card" href="mailto:info@techwithus.in?subject=TWU%20TravelDesk">
-            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
             <span class="badge">Email</span>
             <h3>info@techwithus.in</h3>
             <p>Write the routes you run and whether you need the Android app for staff.</p>
           </a>
           <article class="card">
-            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+            <span class="way-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
             <span class="badge">Visit</span>
             <h3>Raipur studio</h3>
             <p>2nd Floor, MVN G31 COOO32, Mahaveer Nagar, Chopda Colony, Parshuram Nagar, Raipur.</p>
