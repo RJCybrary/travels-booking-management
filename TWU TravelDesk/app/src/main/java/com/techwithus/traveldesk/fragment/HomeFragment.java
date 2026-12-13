@@ -140,8 +140,23 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
         btnShare.setOnClickListener(v -> {
             showFilterDialog();
         });
+        setupShortcuts();
 
     }
+
+    private void setupShortcuts() {
+        SessionManager session = new SessionManager(requireContext());
+        TextView greeting = view.findViewById(R.id.homeGreeting);
+        if (greeting != null) {
+            String name = session.getUserName();
+            greeting.setText(name == null || name.trim().isEmpty() ? "Good day" : "Good day, " + name);
+        }
+        bindShortcut(R.id.tileNewBooking, session.can("bookings"));
+        bindShortcut(R.id.tileBuses, session.can("buses"));
+        bindShortcut(R.id.tileCustomers, session.can("customers"));
+        bindShortcut(R.id.tileUsers, session.can("users"));
+    }
+
     private void showFilterDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Select Month/Year and Status");
@@ -154,10 +169,80 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
         Spinner yearSpinner = dialogView.findViewById(R.id.yearSpinner);
         TextView selectedMonthText = dialogView.findViewById(R.id.selectedMonthText);
 
-        bindShortcut(R.id.tileNewBooking, session.can("bookings"));
-        bindShortcut(R.id.tileBuses, session.can("buses"));
-        bindShortcut(R.id.tileCustomers, session.can("customers"));
-        bindShortcut(R.id.tileUsers, session.can("users"));
+        String[] statuses = {"Select Status", "Pending", "Confirmed", "Other"};
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, statuses);
+        statusSpinner.setAdapter(statusAdapter);
+
+        String[] months = new DateFormatSymbols().getMonths();
+        List<String> monthList = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            monthList.add(months[i]);
+        }
+        ArrayAdapter<String> monthAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, monthList);
+        monthSpinner.setAdapter(monthAdapter);
+
+        List<String> yearList = new ArrayList<>();
+        for (int year = 2024; year <= 2030; year++) {
+            yearList.add(String.valueOf(year));
+        }
+        ArrayAdapter<String> yearAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, yearList);
+        yearSpinner.setAdapter(yearAdapter);
+
+        Calendar calendar = Calendar.getInstance();
+        int currentMonth = calendar.get(Calendar.MONTH);
+        int currentYear = calendar.get(Calendar.YEAR);
+
+        monthSpinner.setSelection(currentMonth);
+        yearSpinner.setSelection(yearList.indexOf(String.valueOf(currentYear)));
+
+        AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                int selectedMonth = monthSpinner.getSelectedItemPosition() + 1;
+                String selectedYear = yearSpinner.getSelectedItem().toString();
+                String monthYear = String.format("%s-%02d", selectedYear, selectedMonth);
+                selectedMonthText.setText(monthYear);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        };
+
+        monthSpinner.setOnItemSelectedListener(listener);
+        yearSpinner.setOnItemSelectedListener(listener);
+
+        builder.setPositiveButton("Submit", null);
+        builder.setNegativeButton("Cancel", null);
+
+        AlertDialog dialog = builder.create();
+        dialog.setCanceledOnTouchOutside(false);
+
+        dialog.setOnShowListener(dialogInterface -> {
+            Button submitButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            submitButton.setOnClickListener(view -> {
+                String selectedStatus = statusSpinner.getSelectedItem().toString();
+
+                if (selectedStatus.equals("Select Status")) {
+                    Toast.makeText(getContext(), "Please select a valid status", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                String selectedMonthYear = selectedMonthText.getText().toString();
+
+                fetchMonthlyShareData(selectedMonthYear, selectedStatus);
+                try {
+                    JSONObject jsonObject = new JSONObject();
+                    jsonObject.put("month_year", selectedMonthYear);
+                    jsonObject.put("status", selectedStatus);
+                    Log.d(TAG + "-JSON_OUTPUT", jsonObject.toString());
+                    dialog.dismiss();
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            });
+        });
+
+        dialog.show();
     }
 
     private void bindShortcut(int viewId, boolean allowed) {
@@ -190,64 +275,6 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
                 .replace(R.id.fragment_container, destination)
                 .addToBackStack(null)
                 .commit();
-        // Set default current month and year
-        Calendar calendar = Calendar.getInstance();
-        int currentMonth = calendar.get(Calendar.MONTH); // 0-based
-        int currentYear = calendar.get(Calendar.YEAR);
-
-        monthSpinner.setSelection(currentMonth);
-        yearSpinner.setSelection(yearList.indexOf(String.valueOf(currentYear)));
-
-        // Listener to update month-year display
-        AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                int selectedMonth = monthSpinner.getSelectedItemPosition() + 1;
-                String selectedYear = yearSpinner.getSelectedItem().toString();
-                String monthYear = String.format("%s-%02d", selectedYear, selectedMonth);
-                selectedMonthText.setText(monthYear);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        };
-
-        monthSpinner.setOnItemSelectedListener(listener);
-        yearSpinner.setOnItemSelectedListener(listener);
-
-        builder.setPositiveButton("Submit", null); // We'll override this below
-
-        builder.setNegativeButton("Cancel", null);
-
-        AlertDialog dialog = builder.create();
-        dialog.setCanceledOnTouchOutside(false);
-
-        dialog.setOnShowListener(dialogInterface -> {
-            Button submitButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            submitButton.setOnClickListener(view -> {
-                String selectedStatus = statusSpinner.getSelectedItem().toString();
-
-                if (selectedStatus.equals("Select Status")) {
-                    Toast.makeText(getContext(), "Please select a valid status", Toast.LENGTH_SHORT).show();
-                    return; // prevent dismiss
-                }
-
-                String selectedMonthYear = selectedMonthText.getText().toString();
-
-                fetchMonthlyShareData(selectedMonthYear,selectedStatus);
-                try {
-                    JSONObject jsonObject = new JSONObject();
-                    jsonObject.put("month_year", selectedMonthYear);
-                    jsonObject.put("status", selectedStatus);
-                    Log.d(TAG + "-JSON_OUTPUT", jsonObject.toString());
-                    dialog.dismiss(); // manually dismiss on successful submit
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
-            });
-        });
-
-        dialog.show();
     }
 
     private void fetchMonthlyShareData(String monthYear,String status) {
