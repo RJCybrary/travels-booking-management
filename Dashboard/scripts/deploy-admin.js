@@ -21,7 +21,7 @@ fs.mkdirSync(destDir, { recursive: true });
 fs.cpSync(source, destDir, { recursive: true });
 
 // Supports both correct flat deploy and accidental nested admin/browser/ upload
-const htaccess = `# Sahu Shatabdi admin SPA
+const htaccess = `# TWU TravelDesk admin SPA
 DirectoryIndex index.html browser/index.html
 
 RewriteEngine On
@@ -59,6 +59,8 @@ CORRECT:
     public_html/travels-booking/admin/polyfills-*.js
     public_html/travels-booking/admin/styles-*.css
     public_html/travels-booking/admin/favicon.ico
+    public_html/travels-booking/admin/favicon.svg
+    public_html/travels-booking/admin/brand/
     public_html/travels-booking/admin/.htaccess
 
 WRONG (causes 403 Forbidden):

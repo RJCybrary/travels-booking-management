@@ -8,6 +8,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['booking_id']) && isset($_POST['status'])) {
         $booking_id = $_POST['booking_id'];
         $status = $_POST['status'];
+        if (!in_array($status, ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'Rejected'], true)) {
+            $response["success"] = false;
+            $response["message"] = "Invalid status";
+            echo json_encode($response);
+            exit;
+        }
         $booking = auth_fetch_booking($conn, $booking_id, true);
 
         $stmt = $conn->prepare("UPDATE bookingtable SET status = ? WHERE id = ? AND owner_id = ?");

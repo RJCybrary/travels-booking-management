@@ -1,14 +1,11 @@
 <?php
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 include 'include/conn.php';
 
 // Error logging
 ini_set('log_errors', 1);
-ini_set('error_log', 'error_log.txt');
+ini_set('error_log', sys_get_temp_dir() . '/twu_api.log');
 ini_set('display_errors', 0);
 
 // Check DB connection
@@ -49,7 +46,8 @@ if (mysqli_stmt_execute($stmt)) {
         "BookingID" => $booking_id
     ]);
 } else {
-    echo json_encode(["Message" => "Failed to insert payment", "Success" => 0, "Error" => mysqli_error($conn)]);
+    error_log('payment insert failed');
+    echo json_encode(["Message" => "Failed to insert payment", "Success" => 0]);
 }
 
 mysqli_stmt_close($stmt);

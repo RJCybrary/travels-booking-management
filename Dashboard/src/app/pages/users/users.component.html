@@ -58,7 +58,7 @@
           </div>
           <button type="button" (click)="deleteUser(user)">Delete</button>
         </article>
-        <p class="muted" *ngIf="!users().length">No users found.</p>
+        <p class="empty-state" *ngIf="!users().length">No users found.</p>
       </div>
     </div>
   </div>

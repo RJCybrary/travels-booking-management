@@ -1,6 +1,6 @@
-# Sahu Shatabdi Travels — Angular Admin Portal
+# TWU TravelDesk — Angular Admin Portal
 
-Web admin portal that reuses the same PHP APIs as the Satabdi Android app.
+Web admin portal for TWU TravelDesk. It reuses the same PHP APIs as the Android app.
 
 **Production URL:** `http://techwithus.in/satabdi/admin/`
 

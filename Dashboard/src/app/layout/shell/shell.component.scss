@@ -12,7 +12,7 @@
   top: 0;
   height: 100vh;
   padding: 1.5rem 1.1rem;
-  background: linear-gradient(180deg, #0b3a4a 0%, #0f4c5c 55%, #163a44 100%);
+  background: linear-gradient(180deg, #071525 0%, #0b2340 58%, #0e3d4c 100%);
   color: #edf6f8;
   display: flex;
   flex-direction: column;
@@ -21,39 +21,14 @@
 }
 
 .brand-block {
-  display: flex;
-  gap: 0.85rem;
-  align-items: center;
-  padding: 0.35rem 0.4rem 1rem;
+  padding: 0.2rem 0.2rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 
-  h1 {
-    margin: 0;
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+  img {
+    display: block;
+    width: min(230px, 100%);
+    height: auto;
   }
-
-  p {
-    margin: 0.15rem 0 0;
-    font-size: 0.78rem;
-    opacity: 0.75;
-  }
-}
-
-.brand-mark {
-  width: 48px;
-  height: 48px;
-  margin: 0;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: #d97706;
-  color: #fff7ed;
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 700;
-  font-size: 0.95rem;
 }
 
 .user-card {
@@ -139,8 +114,8 @@ nav {
   flex-direction: column;
 
   strong {
-    font-family: 'Fraunces', Georgia, serif;
-    color: #0f4c5c;
+    font-family: Manrope, 'Segoe UI', sans-serif;
+    color: #0b2340;
   }
 
   span {
@@ -167,7 +142,7 @@ nav {
   height: 42px;
   border: 0;
   border-radius: 10px;
-  background: #0f4c5c;
+  background: #0b2340;
   display: grid;
   gap: 5px;
   place-content: center;
@@ -182,7 +157,27 @@ nav {
 }
 
 .content {
+  flex: 1;
   padding: 1.5rem;
+}
+
+.topbar-mark {
+  display: none;
+  border-radius: 10px;
+}
+
+.app-footer {
+  display: flex;
+  gap: 0.45rem;
+  align-items: baseline;
+  padding: 0.4rem 1.5rem 1.1rem;
+  color: #5b6f76;
+  font-size: 0.82rem;
+
+  strong {
+    color: #0b2340;
+    font-family: Manrope, 'Segoe UI', sans-serif;
+  }
 }
 
 .backdrop {
@@ -217,6 +212,10 @@ nav {
 
   .topbar {
     display: flex;
+  }
+
+  .topbar-mark {
+    display: block;
   }
 
   .content {

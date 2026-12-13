@@ -1,14 +1,11 @@
 <?php
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *'); // Allow API access from different origins
-header('Access-Control-Allow-Methods: POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 include 'include/conn.php'; // Database connection file
 
 // Enable error logging
 ini_set('log_errors', 1);
-ini_set('error_log', 'error_log.txt');
+ini_set('error_log', sys_get_temp_dir() . '/twu_api.log');
 ini_set('display_errors', 0);
 
 // Ensure database connection is valid
@@ -59,7 +56,8 @@ if (mysqli_stmt_execute($stmt)) {
         "BusID" => mysqli_insert_id($conn)
     ]);
 } else {
-    echo json_encode(["Message" => "Failed to add bus", "Success" => 0, "Error" => mysqli_error($conn)]);
+    error_log('bus insert failed');
+    echo json_encode(["Message" => "Failed to add bus", "Success" => 0]);
 }
 
 mysqli_stmt_close($stmt);

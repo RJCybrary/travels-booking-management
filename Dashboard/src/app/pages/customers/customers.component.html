@@ -24,7 +24,7 @@
           <p>{{ customer.address }}</p>
         </div>
       </article>
-      <p class="muted" *ngIf="!customers().length">No customers found.</p>
+      <p class="empty-state" *ngIf="!customers().length">No customers found.</p>
     </div>
   </div>
 </section>

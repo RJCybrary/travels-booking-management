@@ -53,7 +53,7 @@ if (!$insertOwner->execute()) {
 $ownerId = (int)$conn->insert_id;
 $insertOwner->close();
 
-$hash = md5($password);
+$hash = auth_hash_password($password);
 $role = 'owner';
 $staffType = 63;
 $active = 'Y';

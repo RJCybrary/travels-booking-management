@@ -34,6 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     $stmt = $conn->prepare("UPDATE usertable SET deleteStatus = ? WHERE userid = ? AND owner_id = ?");
                     $stmt->bind_param("sii", $deleteStatus, $userId, $ownerId);
                     if ($stmt->execute()) {
+                        auth_revoke_user_tokens($conn, $userId);
                         $response["success"] = true;
                         $response["message"] = "User updated";
                         $response["userid"] = $userId;

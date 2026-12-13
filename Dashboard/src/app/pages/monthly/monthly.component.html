@@ -25,7 +25,7 @@
 
   <p class="state" *ngIf="loading()">Loading...</p>
   <p class="state error" *ngIf="error()">{{ error() }}</p>
-  <p class="state" *ngIf="!loading() && !error() && !busKeys().length">
+  <p class="empty-state" *ngIf="!loading() && !error() && !busKeys().length">
     No bookings for this filter.
   </p>
 

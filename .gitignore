@@ -26,9 +26,9 @@ Thumbs.db
 *.log
 
 # Android local machine config
-Satabdi/local.properties
-Satabdi/.externalNativeBuild/
-Satabdi/app/release/
+**/local.properties
+**/.externalNativeBuild/
+**/app/release/
 
 # Secrets & local env
 **/.env

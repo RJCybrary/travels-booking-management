@@ -1,3 +1,32 @@
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0b2340, #0e4c5c);
+  color: #f4fbff;
+
+  img {
+    border-radius: 12px;
+  }
+
+  p,
+  span {
+    margin: 0;
+    color: #9ae8f2;
+    font-size: 0.82rem;
+  }
+
+  strong {
+    display: block;
+    margin: 0.15rem 0;
+    font-family: Manrope, 'Segoe UI', sans-serif;
+    font-size: 1.15rem;
+  }
+}
+
 .page-head {
   display: flex;
   justify-content: space-between;
@@ -7,7 +36,7 @@
 
   h2 {
     margin: 0;
-    font-family: 'Fraunces', Georgia, serif;
+    font-family: Manrope, 'Segoe UI', sans-serif;
     color: #0b3a4a;
     font-size: 1.8rem;
   }

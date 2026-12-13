@@ -29,14 +29,16 @@ error_log("Status received: " . $status);
 
 
 
-// 🔁 Step 1: Auto-update old 'Confirmed' bookings to 'Completed'
-$autoUpdateQuery = "
-    UPDATE bookingtable 
-    SET status = 'Completed' 
-    WHERE status = 'Confirmed' 
-      AND STR_TO_DATE(from_date, '%Y-%m-%d') < CURDATE()
-";
-$conn->query($autoUpdateQuery); // No need to prepare since no user input is used
+$ownerId = auth_read_owner_id();
+
+if ($ownerId !== null) {
+    $autoUpdate = $conn->prepare("UPDATE bookingtable SET status = 'Completed' WHERE status = 'Confirmed' AND owner_id = ? AND STR_TO_DATE(from_date, '%Y-%m-%d') < CURDATE()");
+    $autoUpdate->bind_param("i", $ownerId);
+    $autoUpdate->execute();
+    $autoUpdate->close();
+} else {
+    $conn->query("UPDATE bookingtable SET status = 'Completed' WHERE status = 'Confirmed' AND STR_TO_DATE(from_date, '%Y-%m-%d') < CURDATE()");
+}
 
 // 🔍 Step 2: Build the SELECT query
 $query = "
@@ -81,7 +83,6 @@ if ($status === 'Other') {
     $types .= 's';
 }
 
-$ownerId = auth_read_owner_id();
 if ($ownerId !== null) {
     $query .= " AND b.owner_id = ? ";
     $params[] = $ownerId;

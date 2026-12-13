@@ -1,4 +1,12 @@
 <section class="page">
+  <div class="welcome">
+    <img src="brand/logo-mark.svg" alt="" width="44" height="44" />
+    <div>
+      <p>TWU TravelDesk · by Tech With Us</p>
+      <strong>Smart Travel. Simple Management.</strong>
+      <span>Travel &amp; Booking Management</span>
+    </div>
+  </div>
   <div class="page-head">
     <div>
       <h2>Bookings</h2>
@@ -58,7 +66,7 @@
 
   <p class="state" *ngIf="loading()">Loading bookings...</p>
   <p class="state error" *ngIf="!loading() && error()">{{ error() }}</p>
-  <p class="state" *ngIf="!loading() && !error() && filteredBookings().length === 0">
+  <p class="empty-state" *ngIf="!loading() && !error() && filteredBookings().length === 0">
     No bookings found for this filter.
   </p>
 

@@ -145,7 +145,7 @@
           </label>
           <button type="submit">Save payment</button>
         </form>
-        <p class="muted" *ngIf="!owners().length">No owners yet.</p>
+        <p class="empty-state" *ngIf="!owners().length">No owners yet.</p>
       </div>
     </div>
   </div>

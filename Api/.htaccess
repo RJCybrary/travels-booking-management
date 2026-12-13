@@ -1,12 +1,17 @@
 RewriteEngine On
 RewriteBase /travels-booking/api/
 
+Options -Indexes
 DirectoryIndex index.php
 
-# Remove .php extension
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{REQUEST_FILENAME}\.php -f
-RewriteRule ^(.*)$ $1.php [L]
+# Secrets, SQL, logs, and every script except the front controller stay private.
+RewriteRule ^(?:include|database|tests|get|post|admin)(?:/|$) - [F,L]
+RewriteRule \.(?:sql|log|md|zip|ini|bak|example\.php)$ - [F,L]
+RewriteRule ^(?!index\.php$).+\.php$ - [F,L]
 
-# Handle API endpoints
-RewriteRule ^login$ login.php [L,QSA]
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "no-referrer"
+    Header set Cache-Control "no-store"
+</IfModule>

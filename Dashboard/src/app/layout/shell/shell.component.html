@@ -1,16 +1,13 @@
 <div class="shell" [class.menu-open]="menuOpen()">
   <aside class="sidebar">
     <div class="brand-block">
-      <p class="brand-mark">SST</p>
-      <div>
-        <h1>{{ auth.isSuperAdmin() ? 'Techwithus' : (auth.user()?.owner_name || 'Agency') }}</h1>
-        <p>{{ auth.isSuperAdmin() ? 'Subscription control' : 'Travels Operations' }}</p>
-      </div>
+      <img src="brand/logo-sidebar.svg" alt="TWU TravelDesk by Tech With Us" />
     </div>
 
     <div class="user-card" *ngIf="auth.user() as user">
       <strong>{{ user.name }}</strong>
       <span>{{ user.role || user.user_type || 'Staff' }}</span>
+      <span *ngIf="user.owner_name">{{ user.owner_name }}</span>
       <span *ngIf="user.subscription as sub">{{ sub.plan_name }} · {{ sub.status }} · until {{ sub.ends_at }}</span>
     </div>
 
@@ -43,13 +40,18 @@
       <button type="button" class="menu-btn" (click)="toggleMenu()" aria-label="Toggle menu">
         <span></span><span></span><span></span>
       </button>
+      <img class="topbar-mark" src="brand/logo-mark.svg" alt="" width="36" height="36" />
       <div class="topbar-title">
-        <strong>{{ auth.isSuperAdmin() ? 'Techwithus' : (auth.user()?.owner_name || 'Agency') }}</strong>
-        <span>{{ auth.isSuperAdmin() ? 'Platform' : 'Operations' }}</span>
+        <strong>TWU TravelDesk</strong>
+        <span>by Tech With Us</span>
       </div>
     </header>
     <main class="content">
       <router-outlet />
     </main>
+    <footer class="app-footer">
+      <strong>TWU TravelDesk</strong>
+      <span>by Tech With Us</span>
+    </footer>
   </div>
 </div>

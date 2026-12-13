@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.TravelDesk" parent="Theme.AppCompat.DayNight.DarkActionBar" >
+        <item name="windowActionBarOverlay">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
+    <style name="AppTheme.Toolbar" parent="ThemeOverlay.AppCompat.ActionBar" />
+    <style name="AppTheme.NoActionBar" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimaryDark</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/twuTeal</item>
+        <item name="colorSecondary">@color/twuTeal</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:windowBackground">@color/colorPage</item>
+        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
+        <item name="textInputStyle">@style/TwuTextInput</item>
+        <item name="materialAlertDialogTheme">@style/TwuAlertDialog</item>
+        <item name="alertDialogTheme">@style/TwuAlertDialog</item>
+        <item name="android:datePickerDialogTheme">@style/TwuDatePicker</item>
+    </style>
+
+    <style name="TwuTextInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeColor">@color/twu_box_stroke</item>
+        <item name="hintTextColor">@color/twuTeal</item>
+        <item name="boxBackgroundColor">@color/white</item>
+        <item name="android:layout_marginTop">8dp</item>
+    </style>
+
+    <style name="TwuAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorPrimaryDark</item>
+        <item name="shapeAppearanceMediumComponent">@style/TwuDialogShape</item>
+        <item name="buttonBarPositiveButtonStyle">@style/TwuDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/TwuDialogButton</item>
+    </style>
+
+    <style name="TwuDialogShape" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="TwuDialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/colorPrimaryDark</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="TwuDatePicker" parent="ThemeOverlay.MaterialComponents.Dialog">
+        <item name="colorPrimary">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/twuTeal</item>
+    </style>
+</resources>

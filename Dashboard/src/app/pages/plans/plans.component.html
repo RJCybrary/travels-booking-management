@@ -2,7 +2,7 @@
   <div class="page-head">
     <div>
       <h2>Plans</h2>
-      <p>Techwithus sets the price, length, limits, and features for each agency plan. A limit of 0 means unlimited.</p>
+      <p>Tech With Us sets the price, length, limits, and features for each agency plan. A limit of 0 means unlimited.</p>
     </div>
   </div>
 
@@ -67,7 +67,7 @@
             {{ plan.activestatus === 'Y' ? 'Hide' : 'Show' }}
           </button>
         </article>
-        <p class="muted" *ngIf="!plans().length">No plans yet.</p>
+        <p class="empty-state" *ngIf="!plans().length">No plans yet.</p>
       </div>
     </div>
   </div>

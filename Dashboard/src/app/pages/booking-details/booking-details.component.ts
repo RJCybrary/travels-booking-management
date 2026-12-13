@@ -120,6 +120,7 @@ export class BookingDetailsComponent implements OnInit {
     const b = this.booking();
     if (!b) return;
     const text = [
+      'TWU TravelDesk',
       `Booking: ${b.booking_id}`,
       `Route: ${b.from_address} → ${b.to_address}`,
       `Date: ${b.from_date} ${b.session_time}`,

@@ -10,7 +10,7 @@ Sahu Shatabdi Travels is a staff operations app for bus trip bookings. Three pro
 
 | Path | Role | Stack |
 | --- | --- | --- |
-| `Satabdi/` | Android staff app | Java activities/fragments, XML layouts, Volley. One unused Kotlin/Compose activity. |
+| `TWU TravelDesk/` | Android staff app | Java activities/fragments, XML layouts, Volley. One unused Kotlin/Compose activity. |
 | `Api/` | HTTP API | PHP, mysqli, Apache `.htaccess`. No Node.js, no ORM. |
 | `Dashboard/` | Admin portal | Angular 19 standalone components. Built files are also copied to `Api/admin/`. |
 

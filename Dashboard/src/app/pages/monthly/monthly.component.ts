@@ -48,7 +48,7 @@ export class MonthlyComponent {
     }
 
     const lines: string[] = [
-      `Sahu Shatabdi Travels — ${this.monthYear()} (${this.status()})`,
+      `TWU TravelDesk — ${this.monthYear()} (${this.status()})`,
       ''
     ];
 

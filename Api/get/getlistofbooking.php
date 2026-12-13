@@ -4,6 +4,14 @@ include __DIR__ . '/../include/conn.php';
 // Get and sanitize inputs
 $month_year = isset($_GET['month_year']) ? trim($_GET['month_year']) : ''; // Format: YYYY-MM
 $status = isset($_GET['status']) ? trim($_GET['status']) : '';
+if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month_year)) {
+    echo json_encode(["Response" => ["Message" => "Choose a month", "Success" => 0]]);
+    exit;
+}
+if ($status !== '' && !in_array($status, ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'Rejected', 'Other'], true)) {
+    echo json_encode(["Response" => ["Message" => "Invalid status", "Success" => 0]]);
+    exit;
+}
 
 error_log("Month-Year: $month_year");
 error_log("Status: $status");

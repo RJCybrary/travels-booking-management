@@ -1,13 +1,10 @@
 <?php
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 include 'include/conn.php';
 
 ini_set('log_errors', 1);
-ini_set('error_log', 'error_log.txt');
+ini_set('error_log', sys_get_temp_dir() . '/twu_api.log');
 ini_set('display_errors', 0);
 
 if (!$conn) {
@@ -72,7 +69,8 @@ $customerStmt = mysqli_prepare($conn, $updateCustomerQuery);
 mysqli_stmt_bind_param($customerStmt, "sssi", $customer_name, $address, $mobile, $owner_id);
 
 if (!mysqli_stmt_execute($customerStmt)) {
-    echo json_encode(["Message" => "Failed to update customer", "Success" => 0, "Error" => mysqli_error($conn)]);
+    error_log('customer update failed');
+    echo json_encode(["Message" => "Failed to update customer", "Success" => 0]);
     exit;
 }
 mysqli_stmt_close($customerStmt);
@@ -112,7 +110,8 @@ $bookingStmt = mysqli_prepare($conn, $updateBookingQuery);
 mysqli_stmt_bind_param($bookingStmt, "sssssssssssiii", $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id, $booking_id, $owner_id);
 
 if (!mysqli_stmt_execute($bookingStmt)) {
-    echo json_encode(["Message" => "Failed to update booking", "Success" => 0, "Error" => mysqli_error($conn)]);
+    error_log('booking update failed');
+    echo json_encode(["Message" => "Failed to update booking", "Success" => 0]);
     exit;
 }
 mysqli_stmt_close($bookingStmt);
@@ -126,7 +125,8 @@ $paymentStmt = mysqli_prepare($conn, $updatePaymentQuery);
 mysqli_stmt_bind_param($paymentStmt, "dsi", $advance_amount, $payment_method, $booking_id);
 
 if (!mysqli_stmt_execute($paymentStmt)) {
-    echo json_encode(["Message" => "Failed to update payment details", "Success" => 0, "Error" => mysqli_error($conn)]);
+    error_log('payment update failed');
+    echo json_encode(["Message" => "Failed to update payment details", "Success" => 0]);
     exit;
 }
 mysqli_stmt_close($paymentStmt);

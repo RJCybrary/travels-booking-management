@@ -1,7 +1,10 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ApiService } from '../../core/services/api.service';
 
@@ -15,6 +18,7 @@ import { ApiService } from '../../core/services/api.service';
 export class ShellComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly api = inject(ApiService);
+  private readonly title = inject(Title);
   readonly menuOpen = signal(false);
   readonly owners = signal<any[]>([]);
 
@@ -35,7 +39,15 @@ export class ShellComponent implements OnInit {
     return items;
   });
 
-  constructor(readonly auth: AuthService) {}
+  constructor(readonly auth: AuthService) {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.applyTitle());
+    this.applyTitle();
+  }
 
   ngOnInit(): void {
     if (this.auth.isSuperAdmin()) {
@@ -65,5 +77,21 @@ export class ShellComponent implements OnInit {
   logout(): void {
     this.closeMenu();
     this.auth.logout();
+  }
+
+  private applyTitle(): void {
+    const url = this.router.url;
+    let page = 'Dashboard';
+    if (url.includes('/owners')) page = 'Owners';
+    else if (url.includes('/plans')) page = 'Plans';
+    else if (url.includes('/bookings/new')) page = 'New Booking';
+    else if (url.includes('/edit')) page = 'Update Booking';
+    else if (url.includes('/bookings/')) page = 'Booking';
+    else if (url.includes('/buses')) page = 'Buses';
+    else if (url.includes('/customers')) page = 'Customers';
+    else if (url.includes('/users')) page = 'Users';
+    else if (url.includes('/monthly')) page = 'Monthly Report';
+    else if (url.includes('/home')) page = 'Bookings';
+    this.title.setTitle(`TWU TravelDesk | ${page}`);
   }
 }

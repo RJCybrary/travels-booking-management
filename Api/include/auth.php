@@ -259,13 +259,107 @@ function auth_owner_is_active($conn, $ownerId) {
     return $owner;
 }
 
+function auth_hash_password($plain) {
+    return password_hash($plain, PASSWORD_DEFAULT);
+}
+
+function auth_password_matches($plain, $stored) {
+    $stored = (string)$stored;
+    if ($plain === '' || $stored === '') {
+        return false;
+    }
+    $info = password_get_info($stored);
+    if (!empty($info['algo'])) {
+        return password_verify($plain, $stored);
+    }
+    if (strlen($stored) === 32 && ctype_xdigit($stored)) {
+        return hash_equals($stored, md5($plain));
+    }
+    return false;
+}
+
+function auth_upgrade_password($conn, $userid, $plain, $stored) {
+    $info = password_get_info((string)$stored);
+    if (!empty($info['algo'])) {
+        return;
+    }
+    $hash = auth_hash_password($plain);
+    $userid = (int)$userid;
+    $stmt = $conn->prepare("UPDATE usertable SET password = ? WHERE userid = ?");
+    $stmt->bind_param("si", $hash, $userid);
+    $stmt->execute();
+    $stmt->close();
+    $check = $conn->prepare("SELECT password FROM usertable WHERE userid = ?");
+    $check->bind_param("i", $userid);
+    $check->execute();
+    $row = $check->get_result()->fetch_assoc();
+    $check->close();
+    if (!$row || !password_verify($plain, (string)$row['password'])) {
+        $legacy = md5($plain);
+        $revert = $conn->prepare("UPDATE usertable SET password = ? WHERE userid = ?");
+        $revert->bind_param("si", $legacy, $userid);
+        $revert->execute();
+        $revert->close();
+    }
+}
+
+function auth_throttle_file($bucket) {
+    return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'twu_' . hash('sha256', 'traveldesk|' . $bucket);
+}
+
+function auth_throttle_read($bucket) {
+    $file = auth_throttle_file($bucket);
+    $now = time();
+    $attempts = [];
+    if (is_file($file)) {
+        $decoded = json_decode((string)file_get_contents($file), true);
+        if (is_array($decoded)) {
+            $attempts = $decoded;
+        }
+    }
+    $fresh = [];
+    foreach ($attempts as $ts) {
+        if ((int)$ts > $now - 900) {
+            $fresh[] = (int)$ts;
+        }
+    }
+    return $fresh;
+}
+
+function auth_throttle_too_many($bucket, $limit) {
+    return count(auth_throttle_read($bucket)) >= $limit;
+}
+
+function auth_throttle_hit($bucket) {
+    $fresh = auth_throttle_read($bucket);
+    $fresh[] = time();
+    file_put_contents(auth_throttle_file($bucket), json_encode($fresh), LOCK_EX);
+}
+
+function auth_throttle_clear($bucket) {
+    $file = auth_throttle_file($bucket);
+    if (is_file($file)) {
+        unlink($file);
+    }
+}
+
 function auth_issue_token($conn, $userid) {
     $token = bin2hex(random_bytes(32));
-    $stmt = $conn->prepare("INSERT INTO api_tokens (token, userid, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY))");
+    $userid = (int)$userid;
+    $conn->query("DELETE FROM api_tokens WHERE expires_at <= NOW()");
+    $stmt = $conn->prepare("INSERT INTO api_tokens (token, userid, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 7 DAY))");
     $stmt->bind_param("si", $token, $userid);
     $stmt->execute();
     $stmt->close();
     return $token;
+}
+
+function auth_revoke_user_tokens($conn, $userid) {
+    $userid = (int)$userid;
+    $stmt = $conn->prepare("DELETE FROM api_tokens WHERE userid = ?");
+    $stmt->bind_param("i", $userid);
+    $stmt->execute();
+    $stmt->close();
 }
 
 function auth_require($conn) {

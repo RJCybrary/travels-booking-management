@@ -4,7 +4,7 @@ Sahu Shatabdi Travels — complete booking management workspace.
 
 ## Projects
 
-- `Satabdi/` — Android staff operations app
+- `TWU TravelDesk/` — Android staff operations app
 - `Api/` — PHP/MySQL APIs used by mobile + web
 - `Dashboard/` — Angular admin portal (deploy to `/travels-booking/admin`)
 

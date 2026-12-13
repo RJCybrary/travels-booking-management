@@ -1,14 +1,11 @@
 <?php
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *'); // Allow API access from different origins
-header('Access-Control-Allow-Methods: POST');
-header('Access-Control-Allow-Headers: Content-Type');
 
 include 'include/conn.php'; // Database connection file
 
 // Enable error logging (disable error display)
 ini_set('log_errors', 1);
-ini_set('error_log', 'error_log.txt');
+ini_set('error_log', sys_get_temp_dir() . '/twu_api.log');
 ini_set('display_errors', 0);
 
 // Ensure database connection is valid
@@ -77,7 +74,8 @@ if (!$customer_id) {
     if (mysqli_stmt_execute($customerStmt)) {
         $customer_id = mysqli_insert_id($conn);
     } else {
-        echo json_encode(["Message" => "Failed to add customer", "Success" => 0, "Error" => mysqli_error($conn)]);
+        error_log('customer insert failed');
+        echo json_encode(["Message" => "Failed to add customer", "Success" => 0]);
         exit;
     }
     mysqli_stmt_close($customerStmt);
@@ -111,7 +109,8 @@ $bookingStmt = mysqli_prepare($conn, $insertBookingQuery);
 mysqli_stmt_bind_param($bookingStmt, "ssssssssssssi", $booking_id, $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id);
 
 if (!mysqli_stmt_execute($bookingStmt)) {
-    echo json_encode(["Message" => "Failed to add booking", "Success" => 0, "Error" => mysqli_error($conn)]);
+    error_log('booking insert failed');
+    echo json_encode(["Message" => "Failed to add booking", "Success" => 0]);
     exit;
 }
 
@@ -135,7 +134,8 @@ if (mysqli_stmt_execute($paymentStmt)) {
         "PaymentID" => mysqli_insert_id($conn)
     ]);
 } else {
-    echo json_encode(["Message" => "Failed to add payment details", "Success" => 0, "Error" => mysqli_error($conn)]);
+    error_log('payment insert failed');
+    echo json_encode(["Message" => "Failed to add payment details", "Success" => 0]);
 }
 
 mysqli_stmt_close($paymentStmt);

@@ -1,6 +1,5 @@
 <?php
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
 
 if (!isset($conn)) {
     include 'include/conn.php';
@@ -54,7 +53,7 @@ if ($check->get_result()->fetch_assoc()) {
 $check->close();
 
 $stafftype_id = 64;
-$password = md5($mobile);
+$password = auth_hash_password($mobile);
 $activestatus = 'Y';
 $deletestatus = 'N';
 $login_status = 0;

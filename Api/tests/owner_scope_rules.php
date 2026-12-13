@@ -10,6 +10,13 @@ function expect($label, $actual, $expected) {
     echo $label . " ok\n";
 }
 
+$legacy = md5('Twu-test');
+expect('legacy password matches', auth_password_matches('Twu-test', $legacy), true);
+expect('legacy password rejects a wrong value', auth_password_matches('nope', $legacy), false);
+$modern = password_hash('Twu-test', PASSWORD_DEFAULT);
+expect('stored password matches', auth_password_matches('Twu-test', $modern), true);
+expect('stored password rejects a wrong value', auth_password_matches('nope', $modern), false);
+
 $_GET = [];
 $_POST = ['filter_owner_id' => '2'];
 $GLOBALS['AUTH'] = [

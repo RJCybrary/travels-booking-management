@@ -14,8 +14,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['user_name'], $_POST[
 }
 
 $userName = trim($_POST['user_name']);
-$password = md5($_POST['password']);
+$plain = (string)$_POST['password'];
 $userIp = $_SERVER['REMOTE_ADDR'] ?? '';
+$loginBucket = 'user:' . strtolower($userName);
+$ipBucket = 'ip:' . $userIp;
+
+if ($userName === '' || $plain === '' || strlen($userName) > 120 || strlen($plain) > 200) {
+    echo json_encode(["Response" => ["Message" => "Invalid Request", "Success" => "0"]]);
+    return;
+}
+
+if (auth_throttle_too_many($ipBucket, 20) || auth_throttle_too_many($loginBucket, 8)) {
+    echo json_encode(["Response" => ["Message" => "Too many attempts. Please wait 15 minutes.", "Success" => "0"]]);
+    return;
+}
 
 $stmt = $conn->prepare("SELECT userid, name, mobile, email, password, stafftype_id, activestatus, deletestatus, owner_id, role FROM usertable WHERE (mobile = ? OR email = ?) AND deletestatus = 'N' LIMIT 1");
 $stmt->bind_param("ss", $userName, $userName);
@@ -23,15 +35,19 @@ $stmt->execute();
 $row = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
+$stored = $row['password'] ?? '';
 if (!$row) {
-    echo json_encode(["Response" => ["Message" => "User Not Found", "Success" => "0"]]);
+    password_verify($plain, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
+}
+if (!$row || $row['activestatus'] !== 'Y' || !auth_password_matches($plain, $stored)) {
+    auth_throttle_hit($ipBucket);
+    auth_throttle_hit($loginBucket);
+    echo json_encode(["Response" => ["Message" => "Incorrect mobile, email, or password", "Success" => "0"]]);
     return;
 }
 
-if ($row['activestatus'] !== 'Y' || $row['password'] !== $password) {
-    echo json_encode(["Response" => ["Message" => "Incorrect Password", "Success" => "0"]]);
-    return;
-}
+auth_throttle_clear($loginBucket);
+auth_upgrade_password($conn, (int)$row['userid'], $plain, $stored);
 
 $role = $row['role'] ?: 'staff';
 $ownerId = $row['owner_id'] !== null ? (int)$row['owner_id'] : null;

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -18,11 +19,21 @@ export class LoginComponent {
 
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly showPassword = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     user_name: ['', Validators.required],
     password: ['', Validators.required]
   });
+
+  constructor() {
+    inject(Title).setTitle('TWU TravelDesk | Login');
+  }
+
+  invalid(controlName: 'user_name' | 'password'): boolean {
+    const control = this.form.controls[controlName];
+    return control.invalid && control.touched;
+  }
 
 
   submit(): void {

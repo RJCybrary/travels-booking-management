@@ -45,7 +45,7 @@
           </div>
           <button type="button" (click)="deleteBus(bus)">Delete</button>
         </article>
-        <p class="muted" *ngIf="!buses().length">No buses found.</p>
+        <p class="empty-state" *ngIf="!buses().length">No buses found.</p>
       </div>
     </div>
   </div>

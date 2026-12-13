@@ -1,8 +1,8 @@
 :root {
-  --ink: #163a44;
+  --ink: #163044;
   --muted: #5b6f76;
-  --brand: #0f4c5c;
-  --accent: #d97706;
+  --brand: #0b2340;
+  --accent: #f97316;
   --surface: #f3f7f8;
   color-scheme: light;
 }
@@ -31,4 +31,20 @@ textarea {
 
 a {
   color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Manrope, 'Segoe UI', sans-serif;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 1.4rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px dashed rgba(11, 35, 64, 0.16);
+  border-radius: 16px;
 }
