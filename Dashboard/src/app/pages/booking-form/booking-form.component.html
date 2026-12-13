@@ -31,6 +31,14 @@
       <input type="text" formControlName="to_city" placeholder="To" />
     </label>
 
+    <label class="full" *ngIf="auth.can('drivers')">
+      <span>Driver</span>
+      <select formControlName="driver_id">
+        <option value="">No driver yet</option>
+        <option *ngFor="let driver of drivers()" [value]="driver.id">{{ driver.name }} · {{ driver.mobile }}</option>
+      </select>
+    </label>
+
     <label class="full">
       <span>Bus</span>
       <select formControlName="bus_type">

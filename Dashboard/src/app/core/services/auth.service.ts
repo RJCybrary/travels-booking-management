@@ -76,8 +76,12 @@ export class AuthService {
   can(feature: string): boolean {
     const user = this.sessionSignal();
     if (!user) return false;
-    if (user.role === 'superadmin' || user.role === 'owner') return true;
-    return (user.features ?? []).includes(feature);
+    if (user.role === 'superadmin') return true;
+    const features = user.features ?? [];
+    if (user.role === 'owner' && features.length === 0) {
+      return ['bookings', 'payments', 'buses', 'customers', 'schedule', 'users'].includes(feature);
+    }
+    return features.includes(feature);
   }
 
   setViewOwner(id: string): void {

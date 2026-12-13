@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 include 'include/conn.php';
 include 'include/auth.php';
+include 'include/agency.php';
 
 $menu = isset($_GET['api']) ? trim($_GET['api']) : '';
 $booking_id = isset($_GET['booking_id']) ? trim($_GET['booking_id']) : '';
@@ -50,12 +51,28 @@ $featureByApi = [
     'register' => 'users',
     'getuserlist' => 'users',
     'deleteuser' => 'users',
-    'sharemonthdata' => 'schedule'
+    'sharemonthdata' => 'schedule',
+    'drivers' => 'drivers',
+    'assigndriver' => 'drivers',
+    'customerhistory' => 'customer_history',
+    'calendar' => 'calendar',
+    'collections' => 'collections',
+    'reports' => 'reports',
+    'search' => 'search',
+    'exportdata' => 'excel',
+    'reportprint' => 'pdf',
+    'activity' => 'audit',
+    'analytics' => 'analytics',
+    'profit' => 'profit',
+    'maintenance' => 'maintenance',
+    'expenses' => 'expenses',
+    'whatsapp' => 'whatsapp',
+    'backup' => 'backup'
 ];
 
 if ($menu !== 'login') {
     $AUTH = auth_require($conn);
-    $superApis = ['owners', 'ownerstatus', 'ownersummary', 'plans', 'planstatus', 'subscriptions', 'subscriptionpayment'];
+    $superApis = ['owners', 'ownerstatus', 'ownersummary', 'plans', 'planstatus', 'subscriptions', 'subscriptionpayment', 'hostingrenew', 'appsettings'];
     if (in_array($menu, $superApis, true)) {
         auth_require_superadmin();
     } elseif (isset($featureByApi[$menu])) {
@@ -207,6 +224,27 @@ switch ($menu) {
 
     case 'subscriptionpayment':
         include 'post/subscription_payment.php';
+        break;
+
+    case 'hostingrenew':
+    case 'appsettings':
+    case 'drivers':
+    case 'assigndriver':
+    case 'customerhistory':
+    case 'calendar':
+    case 'collections':
+    case 'reports':
+    case 'search':
+    case 'exportdata':
+    case 'reportprint':
+    case 'activity':
+    case 'analytics':
+    case 'profit':
+    case 'maintenance':
+    case 'expenses':
+    case 'whatsapp':
+    case 'backup':
+        include 'post/agency_ops.php';
         break;
 
     default:

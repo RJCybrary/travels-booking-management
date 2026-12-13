@@ -171,9 +171,12 @@ public class LoginActivity extends AppCompatActivity {
                                     subscriptionStatus = subscription.optString("status");
                                     endsAt = subscription.optString("ends_at");
                                 }
+                                String licenseType = subscription == null ? "" : subscription.optString("license_type");
+                                String hostingEnds = subscription == null ? "" : subscription.optString("hosting_ends_at");
+                                String hostingStatus = subscription == null ? "" : subscription.optString("hosting_status");
 
                                 SessionManager sessionManager = new SessionManager(LoginActivity.this);
-                                sessionManager.saveUserData(userId, name, mobile, userType, token, role, features.toString(), planName, subscriptionStatus, endsAt);
+                                sessionManager.saveUserData(userId, name, mobile, userType, token, role, features.toString(), planName, subscriptionStatus, endsAt, licenseType, hostingEnds, hostingStatus);
 
                                 // Navigate to HomeActivity
                                 Intent intent = new Intent(LoginActivity.this, HomeActivity.class);

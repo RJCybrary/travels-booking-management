@@ -27,6 +27,7 @@ export class HomeComponent implements OnInit {
   readonly error = signal('');
   readonly search = signal('');
   readonly totals = signal<any>(null);
+  readonly analytics = signal<any>(null);
   private readonly auth = inject(AuthService);
 
   constructor(private readonly api: ApiService) {}
@@ -36,6 +37,12 @@ export class HomeComponent implements OnInit {
       this.api.getOwnerBoard().subscribe({
         next: (board) => this.totals.set(board.totals),
         error: () => this.totals.set(null)
+      });
+    }
+    if (this.auth.can('analytics')) {
+      this.api.agencyGet('analytics').subscribe({
+        next: (res) => this.analytics.set(res?.Response ?? null),
+        error: () => this.analytics.set(null)
       });
     }
     this.loadBookings();

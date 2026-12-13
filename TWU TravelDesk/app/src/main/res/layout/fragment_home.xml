@@ -33,6 +33,80 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:id="@+id/homeGreeting"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="16dp"
+                android:textColor="@color/colorText"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <GridLayout
+                android:id="@+id/shortcutGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="12dp"
+                android:columnCount="2"
+                android:useDefaultMargins="true">
+
+                <TextView
+                    android:id="@+id/tileNewBooking"
+                    android:layout_width="0dp"
+                    android:layout_height="72dp"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:background="@drawable/bg_shortcut_tile"
+                    android:gravity="center"
+                    android:text="New Booking"
+                    android:textColor="#F28C18"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tileBuses"
+                    android:layout_width="0dp"
+                    android:layout_height="72dp"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:background="@drawable/bg_shortcut_tile"
+                    android:gravity="center"
+                    android:text="Buses"
+                    android:textColor="#0E5962"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tileCustomers"
+                    android:layout_width="0dp"
+                    android:layout_height="72dp"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:background="@drawable/bg_shortcut_tile"
+                    android:gravity="center"
+                    android:text="Customers"
+                    android:textColor="#2F6FED"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tileUsers"
+                    android:layout_width="0dp"
+                    android:layout_height="72dp"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:background="@drawable/bg_shortcut_tile"
+                    android:gravity="center"
+                    android:text="Users"
+                    android:textColor="#7C4DDB"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </GridLayout>
+
 
             <LinearLayout
                 android:layout_width="match_parent"

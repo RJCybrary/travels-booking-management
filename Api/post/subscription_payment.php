@@ -40,8 +40,14 @@ if (!$subscription) {
 
 $ownerId = (int)$subscription['owner_id'];
 $receivedBy = (int)auth_user()['userid'];
-$insert = $conn->prepare("INSERT INTO subscription_payments (subscription_id, owner_id, amount, payment_method, payment_date, reference_no, note, received_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-$insert->bind_param("iidssssi", $subscriptionId, $ownerId, $amount, $method, $paymentDate, $reference, $note, $receivedBy);
+$kind = ($body['payment_kind'] ?? '') === 'hosting' ? 'hosting' : 'license';
+if (auth_has_column($conn, 'subscription_payments', 'payment_kind')) {
+    $insert = $conn->prepare("INSERT INTO subscription_payments (subscription_id, owner_id, amount, payment_method, payment_date, reference_no, note, received_by, payment_kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $insert->bind_param("iidssssis", $subscriptionId, $ownerId, $amount, $method, $paymentDate, $reference, $note, $receivedBy, $kind);
+} else {
+    $insert = $conn->prepare("INSERT INTO subscription_payments (subscription_id, owner_id, amount, payment_method, payment_date, reference_no, note, received_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    $insert->bind_param("iidssssi", $subscriptionId, $ownerId, $amount, $method, $paymentDate, $reference, $note, $receivedBy);
+}
 if (!$insert->execute()) {
     $insert->close();
     echo json_encode(["Message" => "Could not record payment", "Success" => 0]);

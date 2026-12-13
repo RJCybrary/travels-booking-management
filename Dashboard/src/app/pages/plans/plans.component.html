@@ -2,7 +2,7 @@
   <div class="page-head">
     <div>
       <h2>Plans</h2>
-      <p>Tech With Us sets the price, length, limits, and features for each agency plan. A limit of 0 means unlimited.</p>
+      <p>Tech With Us sets the price, limits, hosting fee, and features for each plan. A limit of 0 means unlimited. Lifetime is the software license. Hosting renews separately after the included months.</p>
     </div>
   </div>
 
@@ -33,6 +33,25 @@
         <span>Max bookings per month</span>
         <input type="number" formControlName="max_bookings_month" min="0" />
       </label>
+      <label>
+        <span>License</span>
+        <select formControlName="license_type">
+          <option value="lifetime">Lifetime</option>
+          <option value="term">Fixed term</option>
+        </select>
+      </label>
+      <label>
+        <span>Hosting fee per year</span>
+        <input type="number" formControlName="hosting_fee" min="0" />
+      </label>
+      <label>
+        <span>Hosting months included</span>
+        <input type="number" formControlName="hosting_months" min="1" />
+      </label>
+      <label>
+        <span>WhatsApp messages per month</span>
+        <input type="number" formControlName="whatsapp_messages_month" min="0" />
+      </label>
       <div class="checks">
         <label *ngFor="let feature of featureOptions">
           <input
@@ -60,6 +79,7 @@
             <p>
               Buses {{ plan.max_buses }} · Staff {{ plan.max_staff }} · Bookings/month {{ plan.max_bookings_month }}
             </p>
+            <p>{{ plan.license_type === 'lifetime' ? 'Lifetime license' : 'Fixed term' }} · Hosting ₹{{ plan.hosting_fee }} / {{ plan.hosting_months }} months · WhatsApp {{ plan.whatsapp_messages_month }}</p>
             <p>{{ plan.features.join(', ') }}</p>
           </div>
           <button type="button" (click)="edit(plan)">Edit</button>
@@ -69,6 +89,23 @@
         </article>
         <p class="empty-state" *ngIf="!plans().length">No plans yet.</p>
       </div>
+      <form class="form" (ngSubmit)="saveSettings()">
+        <h3>Hosting and WhatsApp</h3>
+        <p>Lifetime means this software version. Hosting renewal is a separate yearly payment. The owner login is not a staff login. Unused monthly bookings do not roll over. Custom work and WhatsApp fees outside the allowance are separate.</p>
+        <label>
+          <span>Grace days after hosting ends</span>
+          <input type="number" [ngModel]="graceDays()" (ngModelChange)="graceDays.set($event)" name="grace" min="0" />
+        </label>
+        <label>
+          <span>WhatsApp phone id</span>
+          <input [ngModel]="whatsappPhone()" (ngModelChange)="whatsappPhone.set($event)" name="phone" />
+        </label>
+        <label>
+          <span>WhatsApp token</span>
+          <input type="password" [ngModel]="whatsappToken()" (ngModelChange)="whatsappToken.set($event)" name="token" />
+        </label>
+        <button type="submit">Save settings</button>
+      </form>
     </div>
   </div>
 </section>

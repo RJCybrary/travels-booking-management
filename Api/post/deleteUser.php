@@ -35,6 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     $stmt->bind_param("sii", $deleteStatus, $userId, $ownerId);
                     if ($stmt->execute()) {
                         auth_revoke_user_tokens($conn, $userId);
+                        agency_log($conn, $ownerId, (int)auth_user()['userid'], 'delete', 'staff', $userId, 'Staff removed');
                         $response["success"] = true;
                         $response["message"] = "User updated";
                         $response["userid"] = $userId;

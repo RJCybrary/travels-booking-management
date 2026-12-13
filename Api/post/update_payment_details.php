@@ -40,6 +40,7 @@ $stmt = mysqli_prepare($conn, $query);
 mysqli_stmt_bind_param($stmt, "ids", $booking_row_id, $advance_amount, $payment_method);
 
 if (mysqli_stmt_execute($stmt)) {
+    agency_log($conn, (int)$booking['owner_id'], (int)auth_user()['userid'], 'create', 'payment', $booking_id, 'Payment ' . $advance_amount);
     echo json_encode([
         "Message" => "Payment recorded successfully",
         "Success" => 1,

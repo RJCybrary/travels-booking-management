@@ -53,6 +53,8 @@ $payment_method = isset($requestData['selected_payment_method']) ? trim($request
 $booked_by = (string)auth_user()['userid'];
 $running_type = "3";
 $owner_id = auth_write_owner_id($requestData['filter_owner_id'] ?? null);
+$bus_id = agency_resolve_bus_id($conn, $owner_id, $requestData['bus_id'] ?? 0, $bus_type);
+$driver_id = (int)($requestData['driver_id'] ?? 0);
 
 $bookingRow = auth_fetch_booking($conn, $booking_id, false);
 if ((int)$bookingRow['owner_id'] !== $owner_id && auth_user()['role'] !== 'superadmin') {
@@ -107,7 +109,15 @@ $updateBookingQuery = "UPDATE bookingtable SET
     WHERE id = ? AND owner_id = ?";
 
 $bookingStmt = mysqli_prepare($conn, $updateBookingQuery);
-mysqli_stmt_bind_param($bookingStmt, "sssssssssssiii", $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id, $booking_id, $owner_id);
+    owner_id = ?" . (auth_has_column($conn, 'bookingtable', 'bus_id') ? ", bus_id = ?, driver_id = ?" : "") . "
+    WHERE id = ? AND owner_id = ?";
+
+$bookingStmt = mysqli_prepare($conn, $updateBookingQuery);
+if (auth_has_column($conn, 'bookingtable', 'bus_id')) {
+    mysqli_stmt_bind_param($bookingStmt, "sssssssssssiiiii", $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id, $bus_id, $driver_id, $booking_id, $owner_id);
+} else {
+    mysqli_stmt_bind_param($bookingStmt, "sssssssssssiii", $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id, $booking_id, $owner_id);
+}
 
 if (!mysqli_stmt_execute($bookingStmt)) {
     error_log('booking update failed');
@@ -132,10 +142,7 @@ if (!mysqli_stmt_execute($paymentStmt)) {
 mysqli_stmt_close($paymentStmt);
 
 // Final success response
-echo json_encode([
-    "Message" => "Booking and Payment Updated Successfully",
-    "Success" => 1,
-    "BookingID" => $booking_id
+agency_log($conn, $owner_id, (int)auth_user()['userid'], 'update', 'booking', $booking_id, 'Trip updated');
 ]);
 
 mysqli_close($conn);

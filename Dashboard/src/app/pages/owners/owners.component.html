@@ -49,7 +49,7 @@
         <input type="date" formControlName="starts_at" />
       </label>
       <label>
-        <span>End date</span>
+        <span>Hosting end, leave blank for the included months</span>
         <input type="date" formControlName="ends_at" />
       </label>
       <label>
@@ -81,10 +81,14 @@
               Users {{ owner.users }}
             </p>
             <p>Collected ₹{{ owner.collected }} · Pending ₹{{ owner.pending }}</p>
-            <p *ngIf="owner.subscription as sub">{{ sub.plan_name }} · {{ sub.status }} · until {{ sub.ends_at }}</p>
+            <p *ngIf="owner.subscription as sub">
+              {{ sub.license_type === 'lifetime' ? 'Lifetime license' : sub.plan_name }}
+              · Hosting until {{ sub.hosting_ends_at || sub.ends_at }}
+            </p>
             <p *ngIf="!owner.subscription">No subscription</p>
           </div>
-          <button type="button" (click)="startRenew(owner)">Renew</button>
+          <button type="button" (click)="startRenew(owner)">Change plan</button>
+          <button type="button" (click)="renewHosting(owner)">Renew hosting</button>
           <button type="button" (click)="startPayment(owner)">Payment</button>
           <button type="button" (click)="toggle(owner)">
             {{ owner.activestatus === 'Y' ? 'Deactivate' : 'Activate' }}

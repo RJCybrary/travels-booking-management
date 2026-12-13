@@ -29,6 +29,7 @@ import java.util.List;
 import com.techwithus.traveldesk.R;
 import com.techwithus.traveldesk.api.AuthQueue;
 import com.techwithus.traveldesk.api.AuthStringRequest;
+import com.techwithus.traveldesk.api.SessionManager;
 
 public class CustomersFragment extends Fragment {
     private EditText searchInput;
@@ -66,6 +67,7 @@ public class CustomersFragment extends Fragment {
                         }
                         JSONArray customers = payload.optJSONArray("Customers");
                         List<String> rows = new ArrayList<>();
+                        List<String> ids = new ArrayList<>();
                         if (customers != null) {
                             for (int i = 0; i < customers.length(); i++) {
                                 JSONObject customer = customers.getJSONObject(i);
@@ -73,15 +75,48 @@ public class CustomersFragment extends Fragment {
                                 String mobile = customer.optString("mobile_number");
                                 String address = customer.optString("address");
                                 rows.add(name + "\n" + mobile + (address.isEmpty() ? "" : "\n" + address));
+                                ids.add(customer.optString("id"));
                             }
                         }
                         listView.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, rows));
+                        listView.setOnItemClickListener((parent, itemView, position, id) -> openHistory(ids.get(position), rows.get(position)));
                         statusView.setText(rows.isEmpty() ? "No customers found." : rows.size() + " customers");
                     } catch (Exception e) {
                         statusView.setText("Could not read customers.");
                     }
                 },
                 error -> statusView.setText("Could not load customers."));
+        AuthQueue.queue(requireContext()).add(request);
+    }
+
+    private void openHistory(String customerId, String label) {
+        if (!new SessionManager(requireContext()).can("customer_history")) {
+            return;
+        }
+        String url = BASE_URL + "?api=customerhistory&customer_id=" + Uri.encode(customerId);
+        statusView.setText("Loading trips for " + label);
+        StringRequest request = new AuthStringRequest(Request.Method.GET, url,
+                response -> {
+                    try {
+                        JSONObject json = new JSONObject(response);
+                        JSONObject payload = json.optJSONObject("Response");
+                        JSONArray trips = payload == null ? null : payload.optJSONArray("Trips");
+                        List<String> rows = new ArrayList<>();
+                        if (trips != null) {
+                            for (int i = 0; i < trips.length(); i++) {
+                                JSONObject trip = trips.getJSONObject(i);
+                                rows.add(trip.optString("from_date") + " · " + trip.optString("from_address") + " to " + trip.optString("to_address")
+                                        + "\n" + trip.optString("status") + " · Fare " + trip.optString("asking_amount") + " · Paid " + trip.optString("paid"));
+                            }
+                        }
+                        listView.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, rows));
+                        listView.setOnItemClickListener(null);
+                        statusView.setText(rows.isEmpty() ? "No trips yet." : rows.size() + " trips");
+                    } catch (Exception e) {
+                        statusView.setText("Could not read the history.");
+                    }
+                },
+                error -> statusView.setText("Could not load the history."));
         AuthQueue.queue(requireContext()).add(request);
     }
 }

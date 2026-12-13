@@ -8,7 +8,10 @@
       <strong>{{ user.name }}</strong>
       <span>{{ user.role || user.user_type || 'Staff' }}</span>
       <span *ngIf="user.owner_name">{{ user.owner_name }}</span>
-      <span *ngIf="user.subscription as sub">{{ sub.plan_name }} · {{ sub.status }} · until {{ sub.ends_at }}</span>
+      <span *ngIf="user.subscription as sub">
+        {{ sub.license_type === 'lifetime' ? 'Lifetime license' : (sub.plan_name + ' · ' + sub.status) }}
+        · Hosting until {{ sub.hosting_ends_at || sub.ends_at }}
+      </span>
     </div>
 
     <label class="owner-filter" *ngIf="auth.isSuperAdmin()">

@@ -1,12 +1,5 @@
 # TWU TravelDesk admin SPA
-Options -Indexes
 DirectoryIndex index.html browser/index.html
-
-<IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
-    Header set Referrer-Policy "strict-origin-when-cross-origin"
-</IfModule>
 
 RewriteEngine On
 RewriteBase /travels-booking/admin/

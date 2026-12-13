@@ -317,6 +317,41 @@ export class ApiService {
     );
   }
 
+  agencyGet(api: string, params: Record<string, string> = {}): Observable<any> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== '') httpParams = httpParams.set(key, value);
+    });
+    return this.http.get<any>(`${this.base}?api=${api}`, { params: this.applyOwnerParams(httpParams) });
+  }
+
+  agencyPost(api: string, data: object): Observable<any> {
+    return this.http.post<any>(`${this.base}?api=${api}`, this.applyOwnerJson(data), { headers: jsonHeaders });
+  }
+
+  downloadAgency(api: string, params: Record<string, string> = {}): Observable<Blob> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== '') httpParams = httpParams.set(key, value);
+    });
+    return this.http.get(`${this.base}?api=${api}`, {
+      params: this.applyOwnerParams(httpParams),
+      responseType: 'blob'
+    });
+  }
+
+  renewHosting(subscriptionId: string): Observable<any> {
+    return this.http.post<any>(`${this.base}?api=hostingrenew`, { subscription_id: subscriptionId }, { headers: jsonHeaders });
+  }
+
+  getAppSettings(): Observable<any> {
+    return this.http.get<any>(`${this.base}?api=appsettings`);
+  }
+
+  saveAppSettings(data: { hosting_grace_days: string; whatsapp_phone_id: string; whatsapp_token: string }): Observable<any> {
+    return this.http.post<any>(`${this.base}?api=appsettings`, data, { headers: jsonHeaders });
+  }
+
   isSuccess(res: any): boolean {
     if (!res) return false;
     if (typeof res.success === 'boolean') return res.success;

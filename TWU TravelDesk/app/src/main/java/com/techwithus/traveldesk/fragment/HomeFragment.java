@@ -37,6 +37,7 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.techwithus.traveldesk.api.AuthQueue;
+import com.techwithus.traveldesk.api.SessionManager;
 import com.techwithus.traveldesk.api.AuthStringRequest;
 import com.google.gson.Gson;
 
@@ -153,28 +154,42 @@ public class HomeFragment extends Fragment implements View.OnClickListener, Late
         Spinner yearSpinner = dialogView.findViewById(R.id.yearSpinner);
         TextView selectedMonthText = dialogView.findViewById(R.id.selectedMonthText);
 
-        // Status Spinner with default option
-        String[] statuses = {"Select Status", "Pending", "Confirmed", "Other"};
-        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, statuses);
-        statusSpinner.setAdapter(statusAdapter);
+        bindShortcut(R.id.tileNewBooking, session.can("bookings"));
+        bindShortcut(R.id.tileBuses, session.can("buses"));
+        bindShortcut(R.id.tileCustomers, session.can("customers"));
+        bindShortcut(R.id.tileUsers, session.can("users"));
+    }
 
-        // Month Spinner
-        String[] months = new DateFormatSymbols().getMonths();
-        List<String> monthList = new ArrayList<>();
-        for (int i = 0; i < 12; i++) {
-            monthList.add(months[i]);
+    private void bindShortcut(int viewId, boolean allowed) {
+        View tile = view.findViewById(viewId);
+        if (tile == null) {
+            return;
         }
-        ArrayAdapter<String> monthAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, monthList);
-        monthSpinner.setAdapter(monthAdapter);
-
-        // Year Spinner
-        List<String> yearList = new ArrayList<>();
-        for (int year = 2024; year <= 2030; year++) {
-            yearList.add(String.valueOf(year));
+        tile.setVisibility(allowed ? View.VISIBLE : View.GONE);
+        if (!allowed) {
+            return;
         }
-        ArrayAdapter<String> yearAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, yearList);
-        yearSpinner.setAdapter(yearAdapter);
+        tile.setOnClickListener(v -> openShortcut(viewId));
+    }
 
+    private void openShortcut(int viewId) {
+        if (getActivity() == null) {
+            return;
+        }
+        Fragment destination;
+        if (viewId == R.id.tileBuses) {
+            destination = new BusEntryFragment();
+        } else if (viewId == R.id.tileCustomers) {
+            destination = new CustomersFragment();
+        } else if (viewId == R.id.tileUsers) {
+            destination = new UserregsitrationFragment();
+        } else {
+            destination = new NewAppointmentFragment();
+        }
+        getActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, destination)
+                .addToBackStack(null)
+                .commit();
         // Set default current month and year
         Calendar calendar = Calendar.getInstance();
         int currentMonth = calendar.get(Calendar.MONTH); // 0-based

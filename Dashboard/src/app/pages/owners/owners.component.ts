@@ -147,6 +147,25 @@ export class OwnersComponent implements OnInit {
       });
   }
 
+  renewHosting(owner: any): void {
+    const subscriptionId = owner.subscription?.subscription_id;
+    if (!subscriptionId) {
+      this.error.set('Assign a plan before renewing hosting');
+      return;
+    }
+    this.api.renewHosting(String(subscriptionId)).subscribe({
+      next: (res) => {
+        if (this.api.isSuccess(res)) {
+          this.message.set(this.api.messageOf(res, 'Hosting renewed'));
+          this.load();
+        } else {
+          this.error.set(this.api.messageOf(res, 'Could not renew hosting'));
+        }
+      },
+      error: () => this.error.set('Could not renew hosting')
+    });
+  }
+
   startPayment(owner: any): void {
     const subscriptionId = owner.subscription?.subscription_id;
     if (!subscriptionId) {

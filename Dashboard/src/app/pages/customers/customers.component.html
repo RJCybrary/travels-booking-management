@@ -23,8 +23,16 @@
           <p>{{ customer.mobile_number }}</p>
           <p>{{ customer.address }}</p>
         </div>
+        <button type="button" *ngIf="auth.can('customer_history')" (click)="openHistory(customer)">History</button>
       </article>
       <p class="empty-state" *ngIf="!customers().length">No customers found.</p>
+      <article *ngIf="historyName()">
+        <div>
+          <strong>{{ historyName() }} trips</strong>
+          <p *ngFor="let trip of history()">{{ trip.from_date }} · {{ trip.from_address }} to {{ trip.to_address }} · {{ trip.status }} · Fare ₹{{ trip.asking_amount }} · Paid ₹{{ trip.paid }}</p>
+          <p *ngIf="!history().length">No trips yet.</p>
+        </div>
+      </article>
     </div>
   </div>
 </section>

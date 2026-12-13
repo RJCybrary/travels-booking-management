@@ -127,10 +127,21 @@ public class BookingDetailsFragment extends Fragment {
             updateDailogPayment();
         });
         ibShare.setOnClickListener(v -> {
-            if (shareMessage != null && !shareMessage.isEmpty()) {
-                shareViaWhatsApp(shareMessage);
-            } else {
+            if (shareMessage == null || shareMessage.isEmpty()) {
                 Toast.makeText(getContext(), "No booking details to share", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            com.techwithus.traveldesk.api.SessionManager session = new com.techwithus.traveldesk.api.SessionManager(requireContext());
+            String customerText = session.can("share_customer") ? "Booking confirmation\n" + shareMessage : shareMessage;
+            if (session.can("share_driver")) {
+                String driverText = "Driver trip\n" + shareMessage;
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Share this trip")
+                        .setItems(new String[]{"Share with customer", "Share with driver"}, (dialog, which) ->
+                                shareViaWhatsApp(which == 0 ? customerText : driverText))
+                        .show();
+            } else {
+                shareViaWhatsApp(customerText);
             }
         });
         ibStatus.setOnClickListener(view1 -> {

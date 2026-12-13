@@ -78,6 +78,7 @@ foreach ($features as $feature) {
 }
 $featureStmt->close();
 
+agency_log($conn, $ownerId, $createdBy, 'create', 'staff', $userId, 'Staff ' . $name);
 echo json_encode([
     "Message" => "User added successfully. Password is the mobile number.",
     "Success" => 1,

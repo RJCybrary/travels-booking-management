@@ -56,6 +56,12 @@ $payment_method = trim($requestData['selected_payment_method'] ?? 'Cash');
 $booked_by = (string)auth_user()['userid'];
 $owner_id = auth_write_owner_id($requestData['filter_owner_id'] ?? null);
 auth_enforce_limit($conn, $owner_id, 'bookings');
+$bus_id = agency_resolve_bus_id($conn, $owner_id, $requestData['bus_id'] ?? 0, $bus_type);
+$driver_id = (int)($requestData['driver_id'] ?? 0);
+if (agency_bus_conflict($conn, $owner_id, $bus_id, $from_date, $session, 0)) {
+    echo json_encode(["Message" => "This bus is already booked at that time", "Success" => 0]);
+    exit;
+}
 
 $checkQuery = "SELECT id FROM customertable WHERE mobile_number = ? AND owner_id = ?";
 $checkStmt = mysqli_prepare($conn, $checkQuery);
@@ -101,12 +107,19 @@ function generateBookingID($conn) {
 $booking_id = generateBookingID($conn);
 
 // Step 3: Insert booking details
-$insertBookingQuery = "INSERT INTO bookingtable 
+if (auth_has_column($conn, 'bookingtable', 'bus_id')) {
+    $insertBookingQuery = "INSERT INTO bookingtable 
+    (booking_id, customer_id, from_address, to_address, from_date, bus_type, session_time, total_running_distance, running_type, asking_amount, other_remark, booked_by, owner_id, bus_id, driver_id) 
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $bookingStmt = mysqli_prepare($conn, $insertBookingQuery);
+    mysqli_stmt_bind_param($bookingStmt, "ssssssssssssiii", $booking_id, $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id, $bus_id, $driver_id);
+} else {
+    $insertBookingQuery = "INSERT INTO bookingtable 
     (booking_id, customer_id, from_address, to_address, from_date, bus_type, session_time, total_running_distance, running_type, asking_amount, other_remark, booked_by, owner_id) 
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-$bookingStmt = mysqli_prepare($conn, $insertBookingQuery);
-mysqli_stmt_bind_param($bookingStmt, "ssssssssssssi", $booking_id, $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id);
+    $bookingStmt = mysqli_prepare($conn, $insertBookingQuery);
+    mysqli_stmt_bind_param($bookingStmt, "ssssssssssssi", $booking_id, $customer_id, $from_city, $to_city, $from_date, $bus_type, $session, $kilometer, $running_type, $total_amount, $notes, $booked_by, $owner_id);
+}
 
 if (!mysqli_stmt_execute($bookingStmt)) {
     error_log('booking insert failed');
@@ -126,6 +139,7 @@ $paymentStmt = mysqli_prepare($conn, $insertPaymentQuery);
 mysqli_stmt_bind_param($paymentStmt, "sss", $last_booking_id, $advance_amount, $payment_method);
 
 if (mysqli_stmt_execute($paymentStmt)) {
+    agency_log($conn, $owner_id, (int)$booked_by, 'create', 'booking', $booking_id, 'Trip ' . $booking_id);
     echo json_encode([
         "Message" => "Booking and Payment Added Successfully",
         "Success" => 1,

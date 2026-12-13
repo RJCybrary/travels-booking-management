@@ -36,6 +36,17 @@ export class ShellComponent implements OnInit {
     if (this.auth.can('customers')) items.push({ label: 'Customers', path: '/app/customers' });
     if (this.auth.can('users')) items.push({ label: 'Users', path: '/app/users' });
     if (this.auth.can('schedule')) items.push({ label: 'Monthly Report', path: '/app/monthly' });
+    if (this.auth.can('drivers')) items.push({ label: 'Drivers', path: '/app/drivers' });
+    if (this.auth.can('calendar')) items.push({ label: 'Bus calendar', path: '/app/calendar' });
+    if (this.auth.can('collections')) items.push({ label: 'Collections', path: '/app/collections' });
+    if (this.auth.can('reports')) items.push({ label: 'Reports', path: '/app/reports' });
+    if (this.auth.can('search')) items.push({ label: 'Search', path: '/app/search' });
+    if (this.auth.can('audit')) items.push({ label: 'Activity', path: '/app/activity' });
+    if (this.auth.can('maintenance')) items.push({ label: 'Maintenance', path: '/app/maintenance' });
+    if (this.auth.can('expenses')) items.push({ label: 'Expenses', path: '/app/expenses' });
+    if (this.auth.can('profit')) items.push({ label: 'Profit', path: '/app/profit' });
+    if (this.auth.can('whatsapp')) items.push({ label: 'WhatsApp', path: '/app/whatsapp' });
+    if (this.auth.can('backup')) items.push({ label: 'Export', path: '/app/backup' });
     return items;
   });
 

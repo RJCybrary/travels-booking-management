@@ -22,6 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmt->bind_param("sii", $status, $rowId, $ownerId);
 
         if ($stmt->execute()) {
+            agency_log($conn, $ownerId, (int)auth_user()['userid'], 'update', 'booking', $booking_id, 'Status ' . $status);
             $response["success"] = true;
             $response["message"] = "Status updated successfully";
         } else {

@@ -15,6 +15,9 @@ public class SessionManager {
     private static final String KEY_PLAN = "plan_name";
     private static final String KEY_SUB_STATUS = "sub_status";
     private static final String KEY_ENDS = "ends_at";
+    private static final String KEY_LICENSE = "license_type";
+    private static final String KEY_HOSTING = "hosting_ends_at";
+    private static final String KEY_HOSTING_STATUS = "hosting_status";
 
     private SharedPreferences sharedPreferences;
     private SharedPreferences.Editor editor;
@@ -25,7 +28,7 @@ public class SessionManager {
     }
 
     // Save user data
-    public void saveUserData(String userId, String name, String mobile, String userType, String token, String role, String features, String planName, String subscriptionStatus, String endsAt) {
+    public void saveUserData(String userId, String name, String mobile, String userType, String token, String role, String features, String planName, String subscriptionStatus, String endsAt, String licenseType, String hostingEnds, String hostingStatus) {
         editor.putString(KEY_USER_ID, userId);
         editor.putString(KEY_NAME, name);
         editor.putString(KEY_MOBILE, mobile);
@@ -36,6 +39,9 @@ public class SessionManager {
         editor.putString(KEY_PLAN, planName);
         editor.putString(KEY_SUB_STATUS, subscriptionStatus);
         editor.putString(KEY_ENDS, endsAt);
+        editor.putString(KEY_LICENSE, licenseType);
+        editor.putString(KEY_HOSTING, hostingEnds);
+        editor.putString(KEY_HOSTING_STATUS, hostingStatus);
         editor.apply();
     }
 
@@ -67,7 +73,21 @@ public class SessionManager {
     public String subscriptionLabel() {
         String plan = sharedPreferences.getString(KEY_PLAN, "");
         String status = sharedPreferences.getString(KEY_SUB_STATUS, "");
-        String ends = sharedPreferences.getString(KEY_ENDS, "");
+        String ends = sharedPreferences.getString(KEY_HOSTING, "");
+        if (ends == null || ends.isEmpty()) {
+            ends = sharedPreferences.getString(KEY_ENDS, "");
+        }
+        String license = sharedPreferences.getString(KEY_LICENSE, "");
+        if ("lifetime".equalsIgnoreCase(license)) {
+            String label = "Lifetime license";
+            if (ends != null && !ends.isEmpty()) {
+                label = label + " · Hosting until " + ends;
+            }
+            if ("due".equalsIgnoreCase(sharedPreferences.getString(KEY_HOSTING_STATUS, ""))) {
+                label = label + " · Hosting renewal is due";
+            }
+            return label;
+        }
         if (ends == null || ends.isEmpty()) {
             return "";
         }

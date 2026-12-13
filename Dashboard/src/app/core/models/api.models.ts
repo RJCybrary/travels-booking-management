@@ -17,6 +17,9 @@ export interface UserSession {
     max_staff?: number;
     max_bookings_month?: number;
     features?: string[];
+    license_type?: string;
+    hosting_ends_at?: string;
+    hosting_status?: string;
   } | null;
 }
 

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Bus, PAYMENT_METHODS } from '../../core/models/api.models';
 
 @Component({
@@ -17,6 +18,8 @@ export class BookingFormComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  readonly auth = inject(AuthService);
+  readonly drivers = signal<any[]>([]);
 
   readonly paymentMethods = PAYMENT_METHODS;
   readonly buses = signal<Bus[]>([]);
@@ -40,7 +43,8 @@ export class BookingFormComponent implements OnInit {
     customer_name: ['', Validators.required],
     mobile: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
     address: ['', Validators.required],
-    notes: ['-']
+    notes: ['-'],
+    driver_id: ['']
   });
 
 
@@ -48,6 +52,12 @@ export class BookingFormComponent implements OnInit {
     this.bookingRowId = this.route.snapshot.paramMap.get('id');
     this.isEdit.set(!!this.bookingRowId);
     this.loadBuses();
+    if (this.auth.can('drivers')) {
+      this.api.agencyGet('drivers').subscribe({
+        next: (res) => this.drivers.set((res?.Response ?? res)?.Drivers ?? []),
+        error: () => this.drivers.set([])
+      });
+    }
   }
 
   private loadBuses(): void {
@@ -114,8 +124,10 @@ export class BookingFormComponent implements OnInit {
     }
 
     const raw = this.form.getRawValue();
+    const selectedBus = this.buses().find((bus) => raw.bus_type.startsWith(bus.bus_number));
     const payload = {
       ...raw,
+      bus_id: selectedBus?.id || '',
       notes: raw.notes?.trim() || '-',
       ...(this.isEdit() && this.bookingRowId
         ? { bookingNumber: this.bookingRowId }

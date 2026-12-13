@@ -11,7 +11,107 @@ function auth_fail($message, $code = 401) {
 }
 
 function auth_all_features() {
-    return ['bookings', 'payments', 'buses', 'customers', 'schedule', 'users'];
+    return [
+        'bookings', 'payments', 'buses', 'customers', 'schedule', 'users',
+        'drivers', 'customer_history', 'calendar', 'share_driver', 'share_customer',
+        'collections', 'search', 'reports', 'excel', 'pdf', 'audit', 'analytics',
+        'profit', 'maintenance', 'expenses', 'whatsapp', 'backup'
+    ];
+}
+
+function auth_has_column($conn, $table, $column) {
+    static $seen = [];
+    $key = $table . '.' . $column;
+    if (array_key_exists($key, $seen)) {
+        return $seen[$key];
+    }
+    if (!preg_match('/^[a-z_]+$/', $table) || !preg_match('/^[a-z_]+$/', $column)) {
+        $seen[$key] = false;
+        return false;
+    }
+    $result = $conn->query("SHOW COLUMNS FROM `$table` LIKE '$column'");
+    $seen[$key] = $result && $result->num_rows > 0;
+    return $seen[$key];
+}
+
+function auth_table_exists($conn, $table) {
+    static $seen = [];
+    if (array_key_exists($table, $seen)) {
+        return $seen[$table];
+    }
+    if (!preg_match('/^[a-z_]+$/', $table)) {
+        $seen[$table] = false;
+        return false;
+    }
+    $result = $conn->query("SHOW TABLES LIKE '$table'");
+    $seen[$table] = $result && $result->num_rows > 0;
+    return $seen[$table];
+}
+
+function auth_setting($conn, $key, $default) {
+    if (!auth_table_exists($conn, 'app_settings')) {
+        return $default;
+    }
+    $stmt = $conn->prepare("SELECT setting_value FROM app_settings WHERE setting_key = ? LIMIT 1");
+    $stmt->bind_param("s", $key);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    if (!$row || $row['setting_value'] === '') {
+        return $default;
+    }
+    return $row['setting_value'];
+}
+
+function auth_access_from_row($row, $today, $graceDays) {
+    $stored = $row['status'] ?? 'active';
+    $license = $row['license_type'] ?? 'term';
+    $ends = $row['ends_at'] ?? $today;
+    $hostingEnds = $row['hosting_ends_at'] ?? $ends;
+    $result = [
+        'effective_status' => $stored,
+        'hosting_status' => 'current',
+        'writes_allowed' => false,
+        'license_type' => $license,
+        'hosting_ends_at' => $hostingEnds
+    ];
+    if ($stored === 'suspended') {
+        $result['effective_status'] = 'suspended';
+        $result['hosting_status'] = 'stopped';
+        return $result;
+    }
+    if ($license === 'lifetime') {
+        if ($stored === 'expired') {
+            $result['effective_status'] = 'expired';
+            $result['hosting_status'] = 'due';
+            return $result;
+        }
+        $result['effective_status'] = $stored;
+        $open = in_array($stored, ['trial', 'active'], true);
+        if ($hostingEnds < $today) {
+            $graceEnd = date('Y-m-d', strtotime($hostingEnds . ' + ' . (int)$graceDays . ' days'));
+            if ($today > $graceEnd) {
+                $result['hosting_status'] = 'due';
+                $result['writes_allowed'] = false;
+            } else {
+                $result['hosting_status'] = 'grace';
+                $result['writes_allowed'] = $open;
+            }
+        } else {
+            $result['hosting_status'] = 'current';
+            $result['writes_allowed'] = $open;
+        }
+        return $result;
+    }
+    if ($stored === 'expired' || $ends < $today) {
+        $result['effective_status'] = 'expired';
+        $result['hosting_status'] = 'due';
+        return $result;
+    }
+    $result['effective_status'] = $stored;
+    $result['hosting_status'] = 'current';
+    $result['writes_allowed'] = in_array($stored, ['trial', 'active'], true);
+    return $result;
 }
 
 function auth_token_from_request() {
@@ -87,8 +187,15 @@ function auth_latest_subscription($conn, $ownerId) {
     if ($ownerId <= 0) {
         return null;
     }
-    $stmt = $conn->prepare("SELECT s.id, s.owner_id, s.plan_id, s.starts_at, s.ends_at, s.status, s.amount, s.note,
-            p.name AS plan_name, p.max_buses, p.max_staff, p.max_bookings_month, p.activestatus AS plan_active, p.deletestatus AS plan_deleted
+    $planCols = "p.name AS plan_name, p.max_buses, p.max_staff, p.max_bookings_month, p.activestatus AS plan_active, p.deletestatus AS plan_deleted";
+    if (auth_has_column($conn, 'subscription_plans', 'license_type')) {
+        $planCols .= ", p.license_type, p.hosting_fee, p.hosting_months, p.whatsapp_messages_month";
+    }
+    $subCols = "s.id, s.owner_id, s.plan_id, s.starts_at, s.ends_at, s.status, s.amount, s.note";
+    if (auth_has_column($conn, 'owner_subscriptions', 'hosting_ends_at')) {
+        $subCols .= ", s.hosting_ends_at";
+    }
+    $stmt = $conn->prepare("SELECT $subCols, $planCols
         FROM owner_subscriptions s
         JOIN subscription_plans p ON p.id = s.plan_id
         WHERE s.owner_id = ?
@@ -112,14 +219,13 @@ function auth_latest_subscription($conn, $ownerId) {
     }
     $featureStmt->close();
     $row['features'] = $codes;
-    $stored = $row['status'];
-    if ($stored === 'suspended') {
-        $row['effective_status'] = 'suspended';
-    } elseif ($stored === 'expired' || $row['ends_at'] < date('Y-m-d')) {
-        $row['effective_status'] = 'expired';
-    } else {
-        $row['effective_status'] = $stored;
-    }
+    $graceDays = (int)auth_setting($conn, 'hosting_grace_days', '15');
+    $access = auth_access_from_row($row, date('Y-m-d'), $graceDays);
+    $row['license_type'] = $access['license_type'];
+    $row['hosting_ends_at'] = $access['hosting_ends_at'];
+    $row['hosting_status'] = $access['hosting_status'];
+    $row['writes_allowed'] = $access['writes_allowed'];
+    $row['effective_status'] = $access['effective_status'];
     return $row;
 }
 
@@ -146,13 +252,20 @@ function auth_subscription_public($subscription) {
         'max_buses' => (int)$subscription['max_buses'],
         'max_staff' => (int)$subscription['max_staff'],
         'max_bookings_month' => (int)$subscription['max_bookings_month'],
-        'features' => $subscription['features']
+        'features' => $subscription['features'],
+        'license_type' => $subscription['license_type'] ?? 'term',
+        'hosting_ends_at' => $subscription['hosting_ends_at'] ?? $subscription['ends_at'],
+        'hosting_status' => $subscription['hosting_status'] ?? 'current',
+        'whatsapp_messages_month' => (int)($subscription['whatsapp_messages_month'] ?? 0)
     ];
 }
 
 function auth_subscription_allows_write($subscription) {
     if (!$subscription) {
         return false;
+    }
+    if (array_key_exists('writes_allowed', $subscription)) {
+        return (bool)$subscription['writes_allowed'];
     }
     return in_array($subscription['effective_status'], ['trial', 'active'], true);
 }
@@ -164,6 +277,9 @@ function auth_require_subscription_write($conn) {
     }
     $subscription = $auth['subscription'] ?? auth_latest_subscription($conn, (int)$auth['owner_id']);
     if (!auth_subscription_allows_write($subscription)) {
+        if (($subscription['license_type'] ?? '') === 'lifetime' && ($subscription['hosting_status'] ?? '') === 'due') {
+            auth_fail('Hosting renewal is due', 403);
+        }
         auth_fail('Subscription is not active', 403);
     }
 }
@@ -209,7 +325,11 @@ function auth_enforce_limit($conn, $ownerId, $kind) {
 function auth_assign_subscription($conn, $ownerId, $planId, $starts, $ends, $status, $amount, $note, $createdBy) {
     $planId = (int)$planId;
     $ownerId = (int)$ownerId;
-    $stmt = $conn->prepare("SELECT id, duration_days, price, activestatus, deletestatus FROM subscription_plans WHERE id = ? LIMIT 1");
+    $planSql = "SELECT id, duration_days, price, activestatus, deletestatus";
+    if (auth_has_column($conn, 'subscription_plans', 'license_type')) {
+        $planSql .= ", license_type, hosting_months, hosting_fee";
+    }
+    $stmt = $conn->prepare($planSql . " FROM subscription_plans WHERE id = ? LIMIT 1");
     $stmt->bind_param("i", $planId);
     $stmt->execute();
     $plan = $stmt->get_result()->fetch_assoc();
@@ -220,8 +340,17 @@ function auth_assign_subscription($conn, $ownerId, $planId, $starts, $ends, $sta
     if ($starts === '' || $starts === null) {
         $starts = date('Y-m-d');
     }
+    $licenseType = $plan['license_type'] ?? 'term';
     if ($ends === '' || $ends === null) {
-        $ends = date('Y-m-d', strtotime($starts . ' + ' . (int)$plan['duration_days'] . ' days'));
+        if ($licenseType === 'lifetime') {
+            $months = (int)($plan['hosting_months'] ?? 12);
+            if ($months <= 0) {
+                $months = 12;
+            }
+            $ends = date('Y-m-d', strtotime($starts . ' + ' . $months . ' months'));
+        } else {
+            $ends = date('Y-m-d', strtotime($starts . ' + ' . (int)$plan['duration_days'] . ' days'));
+        }
     }
     if (!in_array($status, ['trial', 'active', 'suspended'], true)) {
         $status = 'active';
@@ -236,8 +365,13 @@ function auth_assign_subscription($conn, $ownerId, $planId, $starts, $ends, $sta
     $expire->bind_param("i", $ownerId);
     $expire->execute();
     $expire->close();
-    $insert = $conn->prepare("INSERT INTO owner_subscriptions (owner_id, plan_id, starts_at, ends_at, status, amount, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-    $insert->bind_param("iisssdsi", $ownerId, $planId, $starts, $ends, $status, $amount, $note, $createdBy);
+    if (auth_has_column($conn, 'owner_subscriptions', 'hosting_ends_at')) {
+        $insert = $conn->prepare("INSERT INTO owner_subscriptions (owner_id, plan_id, starts_at, ends_at, hosting_ends_at, status, amount, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $insert->bind_param("iissssdsi", $ownerId, $planId, $starts, $ends, $ends, $status, $amount, $note, $createdBy);
+    } else {
+        $insert = $conn->prepare("INSERT INTO owner_subscriptions (owner_id, plan_id, starts_at, ends_at, status, amount, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $insert->bind_param("iisssdsi", $ownerId, $planId, $starts, $ends, $status, $amount, $note, $createdBy);
+    }
     if (!$insert->execute()) {
         $insert->close();
         return null;
@@ -245,6 +379,57 @@ function auth_assign_subscription($conn, $ownerId, $planId, $starts, $ends, $sta
     $id = (int)$conn->insert_id;
     $insert->close();
     return $id;
+}
+
+function auth_renew_hosting($conn, $subscriptionId, $receivedBy) {
+    $subscriptionId = (int)$subscriptionId;
+    $receivedBy = (int)$receivedBy;
+    if (!auth_has_column($conn, 'owner_subscriptions', 'hosting_ends_at')) {
+        return null;
+    }
+    $stmt = $conn->prepare("SELECT s.id, s.owner_id, s.hosting_ends_at, s.ends_at, p.hosting_fee, p.hosting_months
+        FROM owner_subscriptions s
+        JOIN subscription_plans p ON p.id = s.plan_id
+        WHERE s.id = ? LIMIT 1");
+    $stmt->bind_param("i", $subscriptionId);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    if (!$row) {
+        return null;
+    }
+    $months = (int)($row['hosting_months'] ?? 12);
+    if ($months <= 0) {
+        $months = 12;
+    }
+    $base = $row['hosting_ends_at'] ?: $row['ends_at'];
+    $today = date('Y-m-d');
+    if ($base < $today) {
+        $base = $today;
+    }
+    $newEnd = date('Y-m-d', strtotime($base . ' + ' . $months . ' months'));
+    $update = $conn->prepare("UPDATE owner_subscriptions SET hosting_ends_at = ?, ends_at = ? WHERE id = ?");
+    $update->bind_param("ssi", $newEnd, $newEnd, $subscriptionId);
+    if (!$update->execute()) {
+        $update->close();
+        return null;
+    }
+    $update->close();
+    $amount = (float)($row['hosting_fee'] ?? 5000);
+    $ownerId = (int)$row['owner_id'];
+    $method = 'Cash';
+    $note = 'Hosting renewal';
+    $kind = 'hosting';
+    if (auth_has_column($conn, 'subscription_payments', 'payment_kind')) {
+        $pay = $conn->prepare("INSERT INTO subscription_payments (subscription_id, owner_id, amount, payment_method, payment_date, reference_no, note, received_by, payment_kind) VALUES (?, ?, ?, ?, ?, '', ?, ?, ?)");
+        $pay->bind_param("iidsssis", $subscriptionId, $ownerId, $amount, $method, $today, $note, $receivedBy, $kind);
+    } else {
+        $pay = $conn->prepare("INSERT INTO subscription_payments (subscription_id, owner_id, amount, payment_method, payment_date, reference_no, note, received_by) VALUES (?, ?, ?, ?, ?, '', ?, ?)");
+        $pay->bind_param("iidsssi", $subscriptionId, $ownerId, $amount, $method, $today, $note, $receivedBy);
+    }
+    $pay->execute();
+    $pay->close();
+    return $newEnd;
 }
 
 function auth_owner_is_active($conn, $ownerId) {

@@ -32,7 +32,12 @@ while ($row = $result->fetch_assoc()) {
     $row['pending'] = (float)$row['billed'] - (float)$row['collected'];
     $subscription = auth_subscription_public(auth_latest_subscription($conn, (int)$row['id']));
     $row['subscription'] = $subscription;
-    $status = $subscription['status'] ?? 'expired';
+    $status = is_array($subscription) ? ($subscription['status'] ?? 'expired') : 'expired';
+    if (!$subscription) {
+        $expired++;
+        $rows[] = $row;
+        continue;
+    }
     if ($status === 'trial' || $status === 'active') {
         $active++;
         if ($subscription['ends_at'] >= $today && $subscription['ends_at'] <= $soon) {

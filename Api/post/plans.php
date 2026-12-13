@@ -6,8 +6,11 @@ if (!isset($conn)) {
 auth_require_superadmin();
 
 function plan_rows($conn) {
-    $result = $conn->query("SELECT id, name, duration_days, price, max_buses, max_staff, max_bookings_month, activestatus, deletestatus, created_at
-        FROM subscription_plans WHERE deletestatus = 'N' ORDER BY id ASC");
+    $cols = "id, name, duration_days, price, max_buses, max_staff, max_bookings_month, activestatus, deletestatus, created_at";
+    if (auth_has_column($conn, 'subscription_plans', 'license_type')) {
+        $cols .= ", license_type, hosting_fee, hosting_months, whatsapp_messages_month";
+    }
+    $result = $conn->query("SELECT $cols FROM subscription_plans WHERE deletestatus = 'N' ORDER BY id ASC");
     $plans = [];
     while ($row = $result->fetch_assoc()) {
         $planId = (int)$row['id'];
@@ -105,3 +108,16 @@ $conn->commit();
 
 echo json_encode(["Message" => "Plan saved", "Success" => 1, "PlanID" => $planId]);
 ?>
+if (auth_has_column($conn, 'subscription_plans', 'license_type')) {
+    $licenseType = ($body['license_type'] ?? '') === 'lifetime' ? 'lifetime' : 'term';
+    $hostingFee = (float)($body['hosting_fee'] ?? 5000);
+    $hostingMonths = (int)($body['hosting_months'] ?? 12);
+    if ($hostingMonths <= 0) {
+        $hostingMonths = 12;
+    }
+    $whatsappAllowance = max(0, (int)($body['whatsapp_messages_month'] ?? 0));
+    $extra = $conn->prepare("UPDATE subscription_plans SET license_type = ?, hosting_fee = ?, hosting_months = ?, whatsapp_messages_month = ? WHERE id = ?");
+    $extra->bind_param("sdiii", $licenseType, $hostingFee, $hostingMonths, $whatsappAllowance, $planId);
+    $extra->execute();
+    $extra->close();
+}

@@ -68,6 +68,17 @@ public class NavigationAdapter extends RecyclerView.Adapter<NavigationAdapter.Vi
         if ("Customers".equals(item)) return "Customers";
         if ("Users".equals(item)) return "Staff";
         if ("Monthly".equals(item)) return "This month";
+        if ("Drivers".equals(item)) return "Drivers";
+        if ("Calendar".equals(item)) return "Bus calendar";
+        if ("Collections".equals(item)) return "Collections";
+        if ("Reports".equals(item)) return "Reports";
+        if ("Search".equals(item)) return "Search";
+        if ("Activity".equals(item)) return "Activity";
+        if ("Maintenance".equals(item)) return "Maintenance";
+        if ("Expenses".equals(item)) return "Expenses";
+        if ("Profit".equals(item)) return "Profit";
+        if ("WhatsApp".equals(item)) return "WhatsApp";
+        if ("Backup".equals(item)) return "Export";
         if ("Logout".equals(item)) return "Log out";
         return item;
     }

@@ -1,0 +1,16 @@
+# Public landing page for /travels-booking/
+# Does not replace /admin/ or /api/.
+
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+RewriteBase /travels-booking/
+
+RewriteRule ^(admin|api)(/|$) - [L]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.html [L]

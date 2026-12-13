@@ -242,14 +242,14 @@ h1 {
   border: 0;
   border-radius: 14px;
   padding: 0.95rem 1rem;
-  background: #0b2340;
-  color: #f4fbff;
+  background: #f28c18;
+  color: #fff;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 12px 24px rgba(11, 35, 64, 0.18);
 
   &:hover:not(:disabled) {
-    background: #12304f;
+    background: #d97706;
   }
 
   &:disabled {

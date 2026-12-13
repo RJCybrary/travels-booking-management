@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { FEATURES } from '../../core/models/api.models';
@@ -7,7 +8,7 @@ import { FEATURES } from '../../core/models/api.models';
 @Component({
   selector: 'app-plans',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './plans.component.html',
   styleUrl: '../users/users.component.scss'
 })
@@ -30,8 +31,15 @@ export class PlansComponent implements OnInit {
     price: ['0', Validators.required],
     max_buses: ['0', Validators.required],
     max_staff: ['0', Validators.required],
-    max_bookings_month: ['0', Validators.required]
+    max_bookings_month: ['0', Validators.required],
+    license_type: ['lifetime'],
+    hosting_fee: ['5000'],
+    hosting_months: ['12'],
+    whatsapp_messages_month: ['0']
   });
+  readonly graceDays = signal('15');
+  readonly whatsappPhone = signal('');
+  readonly whatsappToken = signal('');
 
   ngOnInit(): void {
     this.load();

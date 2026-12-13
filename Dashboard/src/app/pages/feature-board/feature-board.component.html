@@ -1,0 +1,144 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h2>{{ title() }}</h2>
+      <p *ngIf="mode() === 'profit'">Cash summary for the month. Payments received minus expenses. This is not a formal accounting statement.</p>
+      <p *ngIf="mode() === 'backup'">Downloads this agency only. Server backup stays with the yearly hosting renewal.</p>
+      <p *ngIf="mode() === 'whatsapp'">Official WhatsApp charges stay outside the license. Messages queue only when the allowance and connection are set.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form class="form" *ngIf="mode() === 'drivers'" (ngSubmit)="save()">
+      <label><span>Name</span><input [ngModel]="name()" (ngModelChange)="name.set($event)" name="name" /></label>
+      <label><span>Mobile</span><input [ngModel]="mobile()" (ngModelChange)="mobile.set($event)" name="mobile" /></label>
+      <label><span>License number</span><input [ngModel]="licenseNo()" (ngModelChange)="licenseNo.set($event)" name="license" /></label>
+      <button type="submit" [disabled]="saving()">Save driver</button>
+    </form>
+
+    <form class="form" *ngIf="mode() === 'maintenance'" (ngSubmit)="save()">
+      <label><span>Bus</span>
+        <select [ngModel]="busId()" (ngModelChange)="busId.set($event)" name="bus">
+          <option value="">Select bus</option>
+          <option *ngFor="let bus of buses()" [value]="bus.id">{{ bus.bus_number }}</option>
+        </select>
+      </label>
+      <label><span>Type</span>
+        <select [ngModel]="recordType()" (ngModelChange)="recordType.set($event)" name="type">
+          <option value="service">Service</option>
+          <option value="insurance">Insurance</option>
+          <option value="document">Document</option>
+        </select>
+      </label>
+      <label><span>Title</span><input [ngModel]="name()" (ngModelChange)="name.set($event)" name="title" /></label>
+      <label><span>Due date</span><input type="date" [ngModel]="dueDate()" (ngModelChange)="dueDate.set($event)" name="due" /></label>
+      <label><span>Amount</span><input type="number" [ngModel]="amount()" (ngModelChange)="amount.set($event)" name="amount" /></label>
+      <label><span>Note</span><input [ngModel]="note()" (ngModelChange)="note.set($event)" name="note" /></label>
+      <button type="submit" [disabled]="saving()">Save record</button>
+    </form>
+
+    <form class="form" *ngIf="mode() === 'expenses'" (ngSubmit)="save()">
+      <label><span>Bus</span>
+        <select [ngModel]="busId()" (ngModelChange)="busId.set($event)" name="bus">
+          <option value="">No specific bus</option>
+          <option *ngFor="let bus of buses()" [value]="bus.id">{{ bus.bus_number }}</option>
+        </select>
+      </label>
+      <label><span>Category</span>
+        <select [ngModel]="category()" (ngModelChange)="category.set($event)" name="category">
+          <option value="fuel">Fuel</option>
+          <option value="toll">Toll</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label><span>Amount</span><input type="number" [ngModel]="amount()" (ngModelChange)="amount.set($event)" name="amount" /></label>
+      <label><span>Date</span><input type="date" [ngModel]="expenseDate()" (ngModelChange)="expenseDate.set($event)" name="date" /></label>
+      <label><span>Note</span><input [ngModel]="note()" (ngModelChange)="note.set($event)" name="note" /></label>
+      <button type="submit" [disabled]="saving()">Save expense</button>
+    </form>
+
+    <form class="form" *ngIf="mode() === 'whatsapp'" (ngSubmit)="save()">
+      <p *ngIf="extra() as info">{{ info.connected ? 'WhatsApp is connected' : 'WhatsApp is not connected' }} · Allowance {{ info.allowance }} messages this month</p>
+      <label><span>Booking number</span><input [ngModel]="name()" (ngModelChange)="name.set($event)" name="booking" /></label>
+      <label><span>Mobile</span><input [ngModel]="mobile()" (ngModelChange)="mobile.set($event)" name="mobile" /></label>
+      <label><span>Message</span><input [ngModel]="note()" (ngModelChange)="note.set($event)" name="message" /></label>
+      <button type="submit" [disabled]="saving()">Queue message</button>
+    </form>
+
+    <form class="form" *ngIf="mode() === 'search'" (ngSubmit)="load()">
+      <label><span>From</span><input type="date" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event)" name="from" /></label>
+      <label><span>To</span><input type="date" [ngModel]="toDate()" (ngModelChange)="toDate.set($event)" name="to" /></label>
+      <label><span>Status</span>
+        <select [ngModel]="status()" (ngModelChange)="status.set($event)" name="status">
+          <option value="">Any</option>
+          <option>Pending</option>
+          <option>Confirmed</option>
+          <option>Completed</option>
+          <option>Cancelled</option>
+          <option>Rejected</option>
+        </select>
+      </label>
+      <label><span>Bus</span>
+        <select [ngModel]="busId()" (ngModelChange)="busId.set($event)" name="bus">
+          <option value="">Any bus</option>
+          <option *ngFor="let bus of buses()" [value]="bus.id">{{ bus.bus_number }}</option>
+        </select>
+      </label>
+      <label><span>Customer</span><input [ngModel]="customer()" (ngModelChange)="customer.set($event)" name="customer" /></label>
+      <button type="submit">Search</button>
+    </form>
+
+    <form class="form" *ngIf="mode() === 'calendar' || mode() === 'collections' || mode() === 'reports' || mode() === 'expenses' || mode() === 'profit'" (ngSubmit)="load()">
+      <label><span>Month</span><input type="month" [ngModel]="month()" (ngModelChange)="month.set($event)" name="month" /></label>
+      <button type="submit">Load</button>
+      <button type="button" *ngIf="auth.can('excel') && (mode() === 'reports' || mode() === 'collections')" (click)="download('excel')">Excel</button>
+      <button type="button" *ngIf="auth.can('pdf') && (mode() === 'reports' || mode() === 'collections')" (click)="download('pdf')">PDF</button>
+    </form>
+
+    <button type="button" *ngIf="mode() === 'backup'" (click)="download('backup')">Download this agency</button>
+
+    <p class="ok" *ngIf="message()">{{ message() }}</p>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+    <p *ngIf="loading()" class="muted">Loading...</p>
+
+    <div class="summary-row" *ngIf="mode() === 'profit' && extra() as box">
+      <article><span>Collected</span><strong>₹{{ box.collected }}</strong></article>
+      <article><span>Expenses</span><strong>₹{{ box.expenses }}</strong></article>
+      <article><span>Profit</span><strong>₹{{ box.profit }}</strong></article>
+    </div>
+
+    <div class="summary-row" *ngIf="mode() === 'reports' && extra() as box">
+      <article><span>Pending balance</span><strong>₹{{ box.pending }}</strong></article>
+      <article *ngFor="let method of box.ByMethod || []"><span>{{ method.payment_method }}</span><strong>₹{{ method.total }}</strong></article>
+    </div>
+
+    <div class="list" *ngIf="mode() === 'drivers'">
+      <article *ngFor="let row of rows()">
+        <div><strong>{{ row.name }}</strong><p>{{ row.mobile }} · {{ row.license_no || 'No license number' }}</p></div>
+        <button type="button" (click)="removeDriver(row.id)">Remove</button>
+      </article>
+    </div>
+
+    <div class="list" *ngIf="mode() === 'calendar' && extra() as box">
+      <article *ngFor="let trip of box.Trips">
+        <div><strong>{{ trip.from_date }} {{ trip.session_time }}</strong><p>{{ trip.bus_type }} · {{ trip.from_address }} to {{ trip.to_address }} · {{ trip.status }}</p></div>
+      </article>
+      <p class="empty-state" *ngIf="!box.Trips?.length">No trips this month. Those buses are free.</p>
+    </div>
+
+    <div class="list" *ngIf="(mode() === 'collections' || mode() === 'reports') && extra() as box">
+      <article *ngFor="let day of box.Daily"><div><strong>{{ day.payment_date }}</strong><p>₹{{ day.total }}</p></div></article>
+      <article *ngFor="let bus of box.ByBus"><div><strong>{{ bus.bus_type }}</strong><p>₹{{ bus.total }}</p></div></article>
+    </div>
+
+    <div class="list" *ngIf="mode() === 'search' || mode() === 'activity' || mode() === 'maintenance' || mode() === 'expenses' || mode() === 'whatsapp'">
+      <article *ngFor="let row of rows()">
+        <div>
+          <strong>{{ row.name || row.booking_id || row.title || row.summary || row.category || row.mobile }}</strong>
+          <p>{{ row.mobile || row.customer_name || row.note || row.message || row.record_type }} {{ row.from_date || row.expense_date || row.due_date || row.created_at }} {{ row.status }} {{ row.amount }}</p>
+        </div>
+      </article>
+      <p class="empty-state" *ngIf="!rows().length && !loading()">Nothing here yet.</p>
+    </div>
+  </div>
+</section>

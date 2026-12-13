@@ -50,10 +50,12 @@ $stmt = mysqli_prepare($conn, $insertQuery);
 mysqli_stmt_bind_param($stmt, "sssiii", $bus_name, $bus_number, $bus_type, $bus_capacity, $added_by, $owner_id);
 
 if (mysqli_stmt_execute($stmt)) {
+    $newBusId = mysqli_insert_id($conn);
+    agency_log($conn, $owner_id, (int)$added_by, 'create', 'bus', $newBusId, 'Bus ' . $bus_number);
     echo json_encode([
         "Message" => "Bus added successfully",
         "Success" => 1,
-        "BusID" => mysqli_insert_id($conn)
+        "BusID" => $newBusId
     ]);
 } else {
     error_log('bus insert failed');

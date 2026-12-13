@@ -10,6 +10,18 @@ function expect($label, $actual, $expected) {
     echo $label . " ok\n";
 }
 
+$open = auth_access_from_row(['status' => 'active', 'license_type' => 'lifetime', 'ends_at' => '2020-01-01', 'hosting_ends_at' => '2027-01-01'], '2026-12-13', 15);
+expect('lifetime license stays open after the old end date', $open['writes_allowed'], true);
+expect('lifetime license is not expired', $open['effective_status'], 'active');
+$grace = auth_access_from_row(['status' => 'active', 'license_type' => 'lifetime', 'ends_at' => '2026-12-01', 'hosting_ends_at' => '2026-12-01'], '2026-12-10', 15);
+expect('hosting grace still allows writes', $grace['writes_allowed'], true);
+expect('hosting grace is marked', $grace['hosting_status'], 'grace');
+$due = auth_access_from_row(['status' => 'active', 'license_type' => 'lifetime', 'ends_at' => '2026-01-01', 'hosting_ends_at' => '2026-01-01'], '2026-02-01', 15);
+expect('hosting due blocks writes', $due['writes_allowed'], false);
+expect('hosting due still keeps the license active', $due['effective_status'], 'active');
+$term = auth_access_from_row(['status' => 'active', 'license_type' => 'term', 'ends_at' => '2020-01-01'], '2026-12-13', 15);
+expect('term plan still expires on its end date', $term['effective_status'], 'expired');
+
 $legacy = md5('Twu-test');
 expect('legacy password matches', auth_password_matches('Twu-test', $legacy), true);
 expect('legacy password rejects a wrong value', auth_password_matches('nope', $legacy), false);

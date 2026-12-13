@@ -25,6 +25,7 @@ import com.techwithus.traveldesk.fragment.BusEntryFragment;
 import com.techwithus.traveldesk.fragment.CustomersFragment;
 import com.techwithus.traveldesk.fragment.HomeFragment;
 import com.techwithus.traveldesk.fragment.NewAppointmentFragment;
+import com.techwithus.traveldesk.fragment.SimpleApiFragment;
 import com.techwithus.traveldesk.fragment.UserregsitrationFragment;
 
 public class HomeActivity extends AppCompatActivity {
@@ -104,6 +105,17 @@ public class HomeActivity extends AppCompatActivity {
         if (sessionManager.can("schedule")) {
             menuItems.add("Monthly");
         }
+        if (sessionManager.can("drivers")) menuItems.add("Drivers");
+        if (sessionManager.can("calendar")) menuItems.add("Calendar");
+        if (sessionManager.can("collections")) menuItems.add("Collections");
+        if (sessionManager.can("reports")) menuItems.add("Reports");
+        if (sessionManager.can("search")) menuItems.add("Search");
+        if (sessionManager.can("audit")) menuItems.add("Activity");
+        if (sessionManager.can("maintenance")) menuItems.add("Maintenance");
+        if (sessionManager.can("expenses")) menuItems.add("Expenses");
+        if (sessionManager.can("profit")) menuItems.add("Profit");
+        if (sessionManager.can("whatsapp")) menuItems.add("WhatsApp");
+        if (sessionManager.can("backup")) menuItems.add("Backup");
         menuItems.add("Logout");
 
         recyclerDrawerNavList.setLayoutManager(new LinearLayoutManager(this));
@@ -139,6 +151,39 @@ public class HomeActivity extends AppCompatActivity {
                 break;
             case "Monthly":
                 fragment = new HomeFragment();
+                break;
+            case "Drivers":
+                fragment = SimpleApiFragment.create("Drivers", "drivers");
+                break;
+            case "Calendar":
+                fragment = SimpleApiFragment.create("Bus calendar", "calendar");
+                break;
+            case "Collections":
+                fragment = SimpleApiFragment.create("Collections", "collections");
+                break;
+            case "Reports":
+                fragment = SimpleApiFragment.create("Reports", "reports");
+                break;
+            case "Search":
+                fragment = SimpleApiFragment.create("Search", "search");
+                break;
+            case "Activity":
+                fragment = SimpleApiFragment.create("Activity", "activity");
+                break;
+            case "Maintenance":
+                fragment = SimpleApiFragment.create("Maintenance", "maintenance");
+                break;
+            case "Expenses":
+                fragment = SimpleApiFragment.create("Expenses", "expenses");
+                break;
+            case "Profit":
+                fragment = SimpleApiFragment.create("Profit", "profit");
+                break;
+            case "WhatsApp":
+                fragment = SimpleApiFragment.create("WhatsApp", "whatsapp");
+                break;
+            case "Backup":
+                fragment = SimpleApiFragment.create("Export", "backup");
                 break;
 //            case "Calender":
 //                fragment = new CalHomeFragment();

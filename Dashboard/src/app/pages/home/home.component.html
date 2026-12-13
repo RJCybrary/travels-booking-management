@@ -15,6 +15,14 @@
     <a routerLink="/app/bookings/new" class="primary-btn">Add New Booking</a>
   </div>
 
+  <div class="summary-row" *ngIf="analytics() as board">
+    <article><span>Trips this month</span><strong>{{ board.trips }}</strong></article>
+    <article><span>Collected</span><strong>₹{{ board.collected }}</strong></article>
+    <article><span>Outstanding</span><strong>₹{{ board.outstanding }}</strong></article>
+    <article><span>Expenses</span><strong>₹{{ board.expenses }}</strong></article>
+    <article><span>Profit</span><strong>₹{{ board.profit }}</strong></article>
+  </div>
+
   <div class="summary-row" *ngIf="totals() as board">
     <article>
       <span>Active agencies</span>
